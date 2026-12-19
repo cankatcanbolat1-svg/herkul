@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a0202"/><stop offset="1" stop-color="#000"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- H dikmeleri -->
+  <rect x="250" y="210" width="130" height="604" rx="18" fill="#e10600"/>
+  <rect x="644" y="210" width="130" height="604" rx="18" fill="#e10600"/>
+  <!-- barbell kol (H çizgisi) -->
+  <rect x="120" y="482" width="784" height="60" rx="14" fill="#f2f2f2"/>
+  <!-- plakalar -->
+  <rect x="150" y="400" width="62" height="224" rx="16" fill="#f2f2f2"/>
+  <rect x="96" y="430" width="44" height="164" rx="14" fill="#f2f2f2"/>
+  <rect x="812" y="400" width="62" height="224" rx="16" fill="#f2f2f2"/>
+  <rect x="884" y="430" width="44" height="164" rx="14" fill="#f2f2f2"/>
+</svg>
