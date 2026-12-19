@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Herkül</title>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,12 +14,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0a0a0a;--card:#141414;--ink:#f2f2f2;--mut:#a3a3a3;--line:#2a2a2a;--band:#000;--acc:#e10600;--p:#ff4d4d;--c:#f5f5f5;--f:#8c8c8c;--ok:#22c55e;--soft:#1f1f1f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
-h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1,h2,h3{font-family:var(--fd);font-weight:700;line-height:1.05;margin:0}
 h2{font-size:26px}h3{font-size:20px}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--soft);font-weight:600}
@@ -62,17 +63,18 @@ nav a.on{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
 @media(min-width:900px){body{padding-bottom:0}nav{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line)}nav a{min-height:52px;font-size:15px}nav a.on{box-shadow:inset 0 -3px 0 var(--acc)}}
 </style>
 <header><div class="wrap"><h1><img class="hlogo" src="icons/icon-192.png" alt=""><b>HER</b>KÜL</h1><div class="hbtns"><span id="store">Yükleniyor…</span><a href="#ayarlar" id="gear" class="gear" aria-label="Ayarlar ve plan"></a></div></div></header>
+<div id="splash" aria-hidden="true"><div class="spin"><img src="icons/icon-192.png" alt=""><div class="spt"><b>HER</b>KÜL</div><div class="sps">Disiplin · Güç · Toparlanma</div></div></div>
 <div id="banner"></div><div id="rest" hidden role="timer" aria-live="polite"></div><nav id="nav"></nav>
 <style>
 .hero{background:linear-gradient(180deg,#000 0%,#1a0000 100%);color:#fff;padding:8px 0 22px;border-bottom:1px solid #3a0000}
 .plan h3{margin-top:18px;color:var(--acc)}.plan ul{padding-left:20px;margin:8px 0}.plan li{margin:4px 0}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
-.kv div{background:var(--soft);border-radius:12px;padding:12px;border-left:3px solid var(--acc)}.kv small{color:var(--mut);display:block;font-size:13px}.kv b{font-family:"Barlow Condensed";font-size:26px}
+.kv div{background:var(--soft);border-radius:12px;padding:12px;border-left:3px solid var(--acc)}.kv small{color:var(--mut);display:block;font-size:13px}.kv b{font-family:var(--fd);font-size:26px}
 .steps{counter-reset:s;padding:0;list-style:none}.steps li{counter-increment:s;position:relative;padding-left:36px;margin:10px 0}.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700}
 .datebar{display:flex;align-items:center;gap:8px;margin-bottom:14px}
 .datebar button{background:rgba(255,255,255,.12);color:#fff;min-width:44px;padding:0}
 .datebar input{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25);max-width:180px;color-scheme:dark}
-.big{font-family:"Barlow Condensed";font-size:64px;font-weight:700;line-height:1}
+.big{font-family:var(--fd);font-size:64px;font-weight:700;line-height:1}
 .bar{height:10px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px}
 .macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
@@ -81,7 +83,7 @@ nav a.on{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
 @media(max-width:760px){.heroGrid{grid-template-columns:minmax(0,1fr)}}
 .stat{background:rgba(255,255,255,.08);border-radius:14px;padding:12px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.stat small{opacity:.75;font-size:13px;display:block}.stat b{font-size:22px;font-family:"Barlow Condensed"}
+.stat small{opacity:.75;font-size:13px;display:block}.stat b{font-size:22px;font-family:var(--fd)}
 .main{padding-block:18px}
 .cols{display:grid;gap:16px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
@@ -111,11 +113,11 @@ pre.ai{white-space:pre-wrap;font:inherit;font-size:15px;margin:10px 0 0}
 .note{font-size:13px;background:var(--soft);border-radius:10px;padding:10px 12px}
 .banner{background:#3a0000;border-bottom:1px solid var(--acc);color:#fff;font-size:14px}.banner .wrap{padding-block:10px}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.m{background:var(--soft);border-radius:12px;padding:12px}.m small{display:block;color:var(--mut);font-size:12px}.m b{font-family:"Barlow Condensed";font-size:28px}.m i{font-style:normal;font-size:12px;color:var(--mut)}
+.m{background:var(--soft);border-radius:12px;padding:12px}.m small{display:block;color:var(--mut);font-size:12px}.m b{font-family:var(--fd);font-size:28px}.m i{font-style:normal;font-size:12px;color:var(--mut)}
 .up{color:var(--ok)}.down{color:var(--acc)}
 .stg{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:8px 0}.stg span{display:block}
 .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.ring{font-family:"Barlow Condensed";font-size:72px;line-height:1}
+.ring{font-family:var(--fd);font-size:72px;line-height:1}
 .exrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center}
 .chart.sm{height:180px}
 .excs{display:grid;gap:12px;margin-top:12px}
@@ -145,7 +147,7 @@ pre.ai{white-space:pre-wrap;font:inherit;font-size:15px;margin:10px 0 0}
 #rest[hidden]{display:none}
 #rest .rbar{position:absolute;left:0;top:0;bottom:0;background:rgba(225,6,0,.22);z-index:0;transition:width .5s linear}
 #rest>*:not(.rbar){position:relative;z-index:1}
-#rest .rl{flex:1;font-size:13px;color:#ffb4b0;font-weight:600}#rest .rt{font-family:"Barlow Condensed",sans-serif;font-size:30px;min-width:64px;text-align:right}
+#rest .rl{flex:1;font-size:13px;color:#ffb4b0;font-weight:600}#rest .rt{font-family:var(--fd);font-size:30px;min-width:64px;text-align:right}
 #rest button{min-height:40px;padding:0 10px;background:rgba(255,255,255,.1)}
 #rest.over{background:var(--acc);animation:pulse 1s infinite}#rest.over .rl{color:#fff}
 @keyframes pulse{50%{filter:brightness(1.3)}}
@@ -198,7 +200,7 @@ nav a.on svg{stroke-width:2.2}
 .chip svg{width:18px;height:18px;stroke:var(--acc);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .chip button{min-height:30px;padding:0 10px;border-radius:8px;background:#2a2a2a;font-size:13px}
 .recov{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#1a0303,#0d0d0d);border:1px solid #3a0d0d}
-.score{flex:0 0 auto;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-family:"Barlow Condensed";font-size:30px;font-weight:700;border:5px solid var(--acc)}
+.score{flex:0 0 auto;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-family:var(--fd);font-size:30px;font-weight:700;border:5px solid var(--acc)}
 .recov .t{flex:1}.recov b{font-size:17px}.recov p{margin:2px 0 0;color:var(--mut);font-size:13px}
 .spark{width:96px;height:36px;flex:0 0 auto}
 .sec-t{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 8px}.sec-t h3{font-size:20px}.sec-t a{color:var(--mut);font-size:13px;text-decoration:none}
@@ -212,12 +214,12 @@ nav a.on svg{stroke-width:2.2}
 .chk svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:0}
 .chk.on{background:var(--acc);border-color:var(--acc)}.chk.on svg{opacity:1}
 .wcard{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--acc);color:#fff;border-radius:20px;padding:16px 18px;text-decoration:none}
-.wcard small{opacity:.9;font-size:13px}.wcard b{font-family:"Barlow Condensed";font-size:26px;display:block;line-height:1.1}
+.wcard small{opacity:.9;font-size:13px}.wcard b{font-family:var(--fd);font-size:26px;display:block;line-height:1.1}
 .wcard .go{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.25);display:grid;place-items:center}
 .wcard svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .wcard.rest{background:var(--card2);color:var(--ink)}.wcard.rest svg{stroke:var(--mut)}
 details.fold{background:var(--card);border:1px solid #1e1e1e;border-radius:20px;padding:0 16px}
-details.fold>summary{list-style:none;cursor:pointer;padding:16px 0;font-family:"Barlow Condensed";font-weight:700;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+details.fold>summary{list-style:none;cursor:pointer;padding:16px 0;font-family:var(--fd);font-weight:700;font-size:20px;display:flex;justify-content:space-between;align-items:center}
 details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary::after{content:"+";color:var(--acc);font-size:24px}
 details.fold[open]>summary::after{content:"–"}
@@ -231,7 +233,7 @@ details.fold>div{padding-bottom:16px}
 @keyframes swap{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
 .eximg .n{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.7);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;color:#fff}
 .exbody{padding:12px 14px 14px;display:grid;gap:6px}
-.exbody b{font-size:16px}.exbody .sr{font-family:"Barlow Condensed";font-size:24px;color:var(--acc);line-height:1}
+.exbody b{font-size:16px}.exbody .sr{font-family:var(--fd);font-size:24px;color:var(--acc);line-height:1}
 .kas{display:flex;gap:6px;flex-wrap:wrap}.kas span{font-size:12px;background:var(--card2);border-radius:99px;padding:2px 8px;color:var(--mut)}
 .kas span.p{background:#2a0505;color:#ff8a80}
 .noimg{display:grid;place-items:center;height:100%;color:#444;font-size:13px}
@@ -263,24 +265,24 @@ h2{letter-spacing:.01em}
 .dial .dtr{fill:none;stroke:#1c1c21;stroke-width:7}.dial .dgl{fill:none;stroke:var(--dc);stroke-width:13;stroke-linecap:round;opacity:.16}.dial svg{overflow:visible}
 .dial .dva{fill:none;stroke:var(--dc);stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .8s ease}
 .dial .dct{position:absolute;top:0;left:0;right:0;aspect-ratio:1;max-width:150px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:1px}
-.dial .dct b{font-family:"Barlow Condensed",sans-serif;font-size:clamp(28px,8vw,44px);line-height:1;font-weight:700}
+.dial .dct b{font-family:var(--fd);font-size:clamp(28px,8vw,44px);line-height:1;font-weight:700}
 .dial .dct b small{font-size:.55em;margin-left:1px}
-.dial .dct i{font-style:normal;font-family:"Barlow Condensed",sans-serif;font-size:clamp(16px,4vw,22px);color:var(--mut);margin-top:6px}
+.dial .dct i{font-style:normal;font-family:var(--fd);font-size:clamp(16px,4vw,22px);color:var(--mut);margin-top:6px}
 .dial .dl{margin-top:8px;color:var(--dc)}
 .dial .ds{font-size:11.5px;color:var(--mut);text-align:center;margin-top:2px;line-height:1.3}
 @media(min-width:900px){.dials{max-width:620px;gap:24px}}
 .bigdial{max-width:300px;margin:6px auto 0}.bigdial .dial svg,.bigdial .dial .dct{max-width:220px;width:220px}.bigdial .dial .dct b{font-size:64px}.bigdial .dial .dct i{font-size:28px}.bigdial .dl{font-size:13px}.bigdial .ds{font-size:14px;color:#ddd}
-.stat b,.ring{font-family:"Barlow Condensed",Inter,sans-serif}
+.stat b,.ring{font-family:var(--fd)}
 /* beslenme kartı */
 .ncard .nhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
-.ncard .nbig{color:var(--mut);font-size:13px}.ncard .nbig b{font-family:"Barlow Condensed",sans-serif;font-size:30px;color:#fff;margin-right:4px}
+.ncard .nbig{color:var(--mut);font-size:13px}.ncard .nbig b{font-family:var(--fd);font-size:30px;color:#fff;margin-right:4px}
 .ncard .ringc svg:first-child{max-width:120px}
 .mb .r small{text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:700;color:var(--mut)}
 .bar{height:8px;border-radius:99px;background:#1c1c21}.bar i{border-radius:99px}
 .recov{display:none}
 /* antrenman kartı (Başla) */
 .wcard{background:linear-gradient(135deg,#e10600,#8a0400);box-shadow:0 10px 30px rgba(225,6,0,.25);border-radius:18px}
-.wcard b{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;font-size:28px;letter-spacing:.02em}
+.wcard b{font-family:var(--fd);text-transform:uppercase;font-size:28px;letter-spacing:.02em}
 .wcard .go{width:52px;height:52px;border-radius:50%;background:#fff;color:var(--acc);display:grid;place-items:center}
 .wcard .go svg{stroke:var(--acc)!important}
 .wcard.rest{background:var(--card);border:1px solid var(--line);box-shadow:none}.wcard.rest .go{background:var(--soft)}.wcard.rest .go svg{stroke:#fff!important}
@@ -289,7 +291,7 @@ h2{letter-spacing:.01em}
 .mrow.next{border-color:rgba(225,6,0,.6);box-shadow:inset 3px 0 0 var(--acc)}
 /* Hevy tarzı set tablosu */
 .wstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px;padding:12px;border-radius:14px;background:var(--card2)}
-.wstats div{display:grid;gap:2px}.wstats b{font-family:"Barlow Condensed",sans-serif;font-size:22px;white-space:nowrap}.wstats b small{font-size:13px;color:var(--mut);margin-left:2px}
+.wstats div{display:grid;gap:2px}.wstats b{font-family:var(--fd);font-size:22px;white-space:nowrap}.wstats b small{font-size:13px;color:var(--mut);margin-left:2px}
 .exc{background:var(--card2);border-color:var(--line);border-radius:16px}
 .exn{color:#5aa9ff;font-size:17px;border-bottom-color:transparent}
 .exn:focus{border-bottom-color:#5aa9ff}
@@ -308,6 +310,88 @@ h2{letter-spacing:.01em}
 nav{background:rgba(0,0,0,.88)!important;border-top:1px solid #16161a}
 nav a.on{color:#fff!important}nav a.on svg{stroke:var(--acc)}
 @media(max-width:380px){.seth,.set{grid-template-columns:30px 50px minmax(0,1fr) minmax(0,1fr) 40px 26px}.set input{font-size:16px}}
+
+/* ===== TEMA v4: elit (Space Grotesk + Inter, cam, ışık, animasyon) ===== */
+:root{--fd:"Space Grotesk",Inter,system-ui,sans-serif;--glass:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.018));--gb:rgba(255,255,255,.085)}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+a,button,input,select,textarea,label{touch-action:manipulation}
+button{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+input,select,textarea,.set .snote,.exnote{font-size:16px!important}
+body{font-family:Inter,system-ui,sans-serif;letter-spacing:-.006em;-webkit-font-smoothing:antialiased;background:#000}
+body::before{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;background:radial-gradient(38% 30% at 18% 8%,rgba(225,6,0,.30),transparent 70%),radial-gradient(34% 26% at 86% 22%,rgba(255,59,48,.14),transparent 70%),radial-gradient(40% 30% at 60% 96%,rgba(225,6,0,.12),transparent 70%);animation:drift 22s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3%,2%,0) scale(1.06)}100%{transform:translate3d(-3%,1%,0) scale(1.02)}}
+header,#app,#banner{position:relative;z-index:1}
+h1,h2,h3{font-family:var(--fd);letter-spacing:-.025em;font-weight:700}
+h2{font-size:24px}.hh{font-size:28px!important;line-height:1.1}
+.tday-h h2{font-size:30px;letter-spacing:-.02em}
+.tday-h small,.lab,.sec-t h3,.seth span,.wstats small,.dl,.mb .r small{font-family:var(--fd)}
+header h1{font-family:var(--fd);letter-spacing:.02em;font-size:22px}
+.hero{background:transparent}
+/* cam kartlar */
+.card,.exc,.mrow,.wstats,.chip,details.fold{background:var(--glass);border:1px solid var(--gb);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.35)}
+details.fold{border-radius:18px;padding:0 16px;margin-top:10px}
+details.fold>summary{font-family:var(--fd);font-size:16px;font-weight:600;letter-spacing:-.01em}
+.card{border-radius:22px}
+/* halkalar */
+.dial .dct b{font-family:var(--fd);font-size:clamp(22px,6.6vw,36px);letter-spacing:-.04em;font-weight:700}
+.dial .dct i{font-family:var(--fd);font-size:clamp(13px,3.4vw,18px)}
+.dial .dl{font-family:var(--fd);letter-spacing:.14em}
+.bigdial .dial .dct b{font-size:58px}.bigdial .dial .dct i{font-size:24px}
+.dial.anim .dva,.dial.anim .dgl{animation:fill 1.4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fill{from{stroke-dashoffset:276.5}}
+.dial.anim{animation:popin .7s cubic-bezier(.2,.9,.3,1.2) both}.dials .dial:nth-child(2){animation-delay:.08s}.dials .dial:nth-child(3){animation-delay:.16s}
+@keyframes popin{from{opacity:0;transform:scale(.85) translateY(8px)}}
+/* sayfa girişi */
+#app.enter .main>*,#app.enter .main .grid>*,#app.enter .tgrid>.grid>*{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+#app.enter .tgrid>.grid>*:nth-child(2){animation-delay:.06s}#app.enter .tgrid>.grid>*:nth-child(3){animation-delay:.12s}#app.enter .tgrid>.grid>*:nth-child(4){animation-delay:.18s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+/* rakam ağırlıklı alanlar */
+.ncard .nbig b{font-family:var(--fd);font-size:30px;letter-spacing:-.03em}
+.big{font-size:52px;letter-spacing:-.03em}.ring{font-size:60px}
+.stat b,.kv b,.m b{font-family:var(--fd);letter-spacing:-.02em}
+.wcard b{font-family:var(--fd);font-size:22px;letter-spacing:-.01em;text-transform:none}
+.wcard{position:relative;overflow:hidden}
+.wcard::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.22) 48%,transparent 62%);transform:translateX(-120%);animation:shine 4.5s ease-in-out 1.2s infinite}
+@keyframes shine{0%,60%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+.wstats b{font-family:var(--fd);font-size:20px;letter-spacing:-.02em}
+#rest .rt{font-family:var(--fd);font-size:28px;letter-spacing:-.03em}
+.exn{font-family:var(--fd);font-weight:600;letter-spacing:-.01em}
+.set input{font-family:var(--fd);font-weight:600;font-size:17px!important}
+nav a span{font-family:var(--fd);letter-spacing:0}
+/* açılış ekranı */
+#splash{position:fixed;inset:0;z-index:50;background:radial-gradient(60% 40% at 50% 45%,#3a0000,#000 70%);display:grid;place-items:center;transition:opacity .6s ease,visibility .6s}
+#splash.out{opacity:0;visibility:hidden}
+#splash .spin{display:grid;justify-items:center;gap:14px}
+#splash img{width:96px;height:96px;border-radius:24px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 60px rgba(225,6,0,.6);animation:logo 1.1s cubic-bezier(.2,.9,.3,1.3) both}
+#splash .spt{font-family:var(--fd);font-weight:700;font-size:34px;letter-spacing:.32em;color:#fff;animation:track 1.2s cubic-bezier(.2,.8,.2,1) .15s both}#splash .spt b{color:#e10600}
+#splash .sps{font-family:var(--fd);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#8b8b93;animation:fade .8s ease .55s both}
+@keyframes logo{from{opacity:0;transform:scale(.4) rotate(-12deg);filter:blur(8px)}}
+@keyframes track{from{opacity:0;letter-spacing:1em;filter:blur(6px)}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+/* tost + konfeti */
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));z-index:60;transform:translate(-50%,-160%);transition:transform .5s cubic-bezier(.2,.9,.3,1.2);display:grid;gap:2px;text-align:center;min-width:260px;max-width:92vw;padding:14px 22px;border-radius:20px;background:rgba(20,20,24,.85);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+#toast.show{transform:translate(-50%,0)}#toast b{font-family:var(--fd);font-size:18px;letter-spacing:.02em}#toast span{font-size:13.5px;color:#c9c9cf}
+#toast.gold{border-color:rgba(255,214,10,.5);box-shadow:0 0 40px rgba(255,214,10,.25),0 20px 50px rgba(0,0,0,.6)}#toast.gold b{color:#ffd60a}
+.confetti{position:fixed;inset:0;width:100vw;height:100vh;z-index:55;pointer-events:none}
+/* haftalık özet */
+.wbtn{margin:4px 0 12px;background:linear-gradient(135deg,rgba(255,214,10,.18),rgba(225,6,0,.22));border:1px solid rgba(255,214,10,.35);color:#ffe27a;font-family:var(--fd);letter-spacing:.02em}
+.wteaser{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,rgba(255,214,10,.14),rgba(225,6,0,.18));border:1px solid rgba(255,214,10,.3);color:#fff;min-height:64px}
+.wteaser span{font-size:24px;color:#ffd60a}.wteaser div{flex:1;display:grid}.wteaser b{font-family:var(--fd)}.wteaser small{color:#c9c9cf;font-weight:500}.wteaser i{font-style:normal;font-size:24px;color:#ffd60a}
+#wrapv{position:fixed;inset:0;z-index:70;background:radial-gradient(90% 60% at 50% 0%,#4a0000,#0a0000 55%,#000);color:#fff;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));animation:fade .4s ease both}
+#wrapv .wbars{display:flex;gap:5px}#wrapv .wbars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.2)}#wrapv .wbars i.on{background:#fff}#wrapv .wbars i.cur{background:linear-gradient(90deg,#fff 50%,rgba(255,255,255,.2) 50%);background-size:200% 100%;animation:bar 5s linear forwards}
+@keyframes bar{from{background-position:100% 0}to{background-position:0 0}}
+#wrapv .wx{position:absolute;right:14px;top:calc(26px + env(safe-area-inset-top));z-index:2;background:rgba(255,255,255,.1);border-radius:50%;width:44px;padding:0;font-size:22px}
+#wrapv .wprev{position:absolute;left:0;top:80px;bottom:120px;width:28%;background:none;z-index:1}
+#wrapv .wslide{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;max-width:520px;margin:0 auto;width:100%;cursor:pointer;animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+#wrapv small{font-family:var(--fd);text-transform:uppercase;letter-spacing:.2em;color:#ff8a80;font-size:13px}
+#wrapv h3{font-size:22px;letter-spacing:.3em;color:#ffd60a}
+#wrapv .wbig{font-family:var(--fd);font-weight:700;font-size:clamp(84px,26vw,150px);line-height:.95;letter-spacing:-.05em;background:linear-gradient(180deg,#fff,#ffb3ad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#wrapv .wbig.sm{font-size:clamp(54px,15vw,96px)}#wrapv .wbig i{font-style:normal;font-size:.28em;letter-spacing:0;margin-left:8px;color:#ff8a80;-webkit-text-fill-color:#ff8a80}
+#wrapv p{margin:0;font-size:20px;color:#e5e5ea}#wrapv .wm{font-size:16px;color:#b5b5bd;margin-top:8px}
+#wrapv .wpr{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,214,10,.25)}#wrapv .wpr span{color:#ffd60a;font-family:var(--fd)}
+#wrapv .wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 18px}#wrapv .wgrid div{display:grid;gap:2px;padding:14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}#wrapv .wgrid b{font-family:var(--fd);font-size:28px;letter-spacing:-.03em}#wrapv .wgrid span{font-size:12px;color:#b5b5bd;text-transform:uppercase;letter-spacing:.1em}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <main id="app"><div class="wrap main"><p class="mut">Yükleniyor…</p></div></main>
 
@@ -468,6 +552,55 @@ function exCard(e,wi,ei){
 </div>`}
 function updQuiet(date,fn){const d=JSON.parse(JSON.stringify(day(date)));fn(d);S.data['d_'+date]=d;save('d_'+date)}
 function setMut(d,wi,ei,f){const e=d.workouts[wi].ex[ei];e.sets=JSON.parse(JSON.stringify(exSets(e)));f(e,e.sets);syncEx(e)}
+/* ---------- şov: animasyonlar, kutlamalar, haftalık özet ---------- */
+let ANIM=true,lastTab='',firstPaint=true;
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function cnt(n){return`<span class="cnt" data-to="${num(n)}">${Number(num(n)).toLocaleString('tr-TR')}</span>`}
+function runCounts(){if(reduceMotion)return;document.querySelectorAll('#app .cnt').forEach(el=>{const to=num(el.dataset.to);if(!to)return;const t0=performance.now(),D=1100;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e).toLocaleString('tr-TR');if(k<1)requestAnimationFrame(step)};el.textContent='0';requestAnimationFrame(step)})}
+function toast(html,kind){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.className='show'+(kind?' '+kind:'');t.innerHTML=html;clearTimeout(t._h);t._h=setTimeout(()=>{t.className=''},3800)}
+function confetti(n){if(reduceMotion)return;const c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;const g=c.getContext&&c.getContext('2d');if(!g){c.remove();return}g.scale(dpr,dpr);
+  const cols=['#e10600','#ff3b30','#ffffff','#ffd60a','#16ec06'],ps=Array.from({length:n||140},()=>({x:W/2+(Math.random()-.5)*80,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*16-6,s:4+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0],sh:Math.random()<.5}));
+  const t0=performance.now();(function f(t){const k=(t-t0)/1000;g.clearRect(0,0,W,H);for(const p of ps){p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.globalAlpha=Math.max(0,1-k/2.4);g.fillStyle=p.c;if(p.sh)g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);else{g.beginPath();g.arc(0,0,p.s/2.4,0,7);g.fill()}g.restore()}if(k<2.4)requestAnimationFrame(f);else c.remove()})(t0)}
+function celebrate(title,sub){confetti();toast(`<b>${title}</b>${sub?`<span>${sub}</span>`:''}`,'gold');if(navigator.vibrate)navigator.vibrate([30,40,60])}
+let goalPrev=null;
+function checkGoals(){const dt=S.date;if(dt!==ymd(new Date())||!KEY)return;const d=day(dt),x=tot(d),P=bpDay(dt),pT=P?180:targets(dt).p;const allM=!!(P&&P.meals.length&&P.meals.every(m=>bpLogged(d,m)));const st={dt,p:x.p>=pT,m:allM};
+  if(goalPrev&&goalPrev.dt===dt){if(st.p&&!goalPrev.p)celebrate('Protein hedefi tamam!',`${r0(x.p)} g / ${pT} g · kasların teşekkür ediyor`);else if(st.m&&!goalPrev.m)celebrate('Günün bütün öğünleri tamam!','Plana %100 uydun')}goalPrev=st}
+/* açılış ekranı */
+function splash(){const sp=$('#splash');if(!sp)return;if(reduceMotion){sp.remove();return}setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),650)},1350)}
+/* ---------- haftalık özet (Wrapped) ---------- */
+function weekStats(st){const days=Array.from({length:7},(_,i)=>addD(st,i));let tr=0,vol=0,sets=0,prs=[],kc=[],pOk=0,sl=[],hrv=[],stp=[],bestRec=null;
+  for(const dt of days){const d=day(dt),x=tot(d),P=bpDay(dt),t=targets(dt),kT=P?P.target:t.kcal,pT=P?180:t.p,f=fd(dt),rc=recovery(dt);
+    const ws=(d.workouts||[]);if(ws.length)tr++;for(const w of ws)for(const e of w.ex||[]){const s=workSets(e);sets+=s.length;vol+=s.reduce((a,y)=>a+num(y.kg)*num(y.r),0);const pi=prSetIndex(e,dt);if(pi>=0){const y=exSets(e)[pi];prs.push({n:e.n,t:num(y.kg)?fkg(y.kg)+' × '+y.r:y.r+' tekrar'})}}
+    if(x.kcal>0){kc.push({v:x.kcal,t:kT});if(x.p>=pT)pOk++}
+    if(f){if(f.sleep&&f.sleep.asleep)sl.push(f.sleep.asleep);if(f.hrv!=null)hrv.push(f.hrv);if(f.steps)stp.push({v:f.steps,dt})}
+    if(rc&&(!bestRec||rc.score>bestRec.s))bestRec={s:rc.score,dt}}
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,top=stp.slice().sort((a,b)=>b.v-a.v)[0];
+  return{st,end:days[6],tr,vol,sets,prs,kcal:avg(kc.map(k=>k.v)),kT:avg(kc.map(k=>k.t)),kDays:kc.length,pOk,sleep:avg(sl),hrv:avg(hrv),steps:stp.reduce((a,b)=>a+b.v,0),top,bestRec}}
+let WR=null;
+function openWrap(st){const w=weekStats(st||weekStart(addD(ymd(new Date()),-7)));WR={w,i:0};drawWrap()}
+function wrapSlides(w){const hm2=m=>m?Math.floor(m/60)+' sa '+pad(r0(m%60))+' dk':'–';return[
+  `<small>${esc(nice(w.st))} – ${esc(nice(w.end))}</small><h3>HAFTAN</h3><div class="wbig">${w.tr}</div><p>antrenman yaptın.</p><p class="wm">${w.tr>=5?'Programa tam uyum. Makine gibisin.':w.tr>=3?'İyi tempo. Bir gün daha eklersen zirve.':'Yeni hafta, yeni başlangıç.'}</p>`,
+  `<small>Kaldırdığın toplam ağırlık</small><div class="wbig">${Math.round(w.vol).toLocaleString('tr-TR')}<i>kg</i></div><p>${w.sets} çalışma seti</p><p class="wm">${w.vol>=15000?'Bu, yaklaşık '+Math.round(w.vol/1500)+' otomobil demek.':w.vol>0?'Her set bir tuğla.':'Bu hafta ağırlık kaydı yok.'}</p>`,
+  `<small>Rekorlar</small><div class="wbig">${w.prs.length}</div><p>yeni kişisel rekor</p>${w.prs.slice(0,5).map(p=>`<div class="wpr">🏆 <b>${esc(p.n)}</b><span>${esc(p.t)}</span></div>`).join('')}`,
+  `<small>Beslenme</small><div class="wbig">${w.kDays?r0(w.kcal).toLocaleString('tr-TR'):'–'}<i>kcal/gün</i></div><p>hedef ${w.kDays?r0(w.kT).toLocaleString('tr-TR'):'–'} kcal</p><p class="wm">Protein hedefini <b>${w.pOk}/7</b> gün tutturdun.</p>`,
+  `<small>Toparlanma</small><div class="wbig sm">${hm2(w.sleep)}</div><p>ortalama uyku</p><p class="wm">Ortalama HRV ${w.hrv?r0(w.hrv)+' ms':'–'}${w.bestRec?` · en iyi gün ${esc(nice(w.bestRec.dt))} (%${w.bestRec.s})`:''}</p>`,
+  `<small>Hareket</small><div class="wbig">${w.steps?Math.round(w.steps/1000).toLocaleString('tr-TR'):'–'}<i>bin adım</i></div><p>${w.top?'en aktif gün '+esc(nice(w.top.dt))+' · '+w.top.v.toLocaleString('tr-TR')+' adım':''}</p>`,
+  `<small>${esc(nice(w.st))} – ${esc(nice(w.end))}</small><h3>ÖZET</h3><div class="wgrid"><div><b>${w.tr}</b><span>antrenman</span></div><div><b>${(Math.round(w.vol/100)/10).toString().replace('.',',')}t</b><span>hacim</span></div><div><b>${w.prs.length}</b><span>rekor</span></div><div><b>${w.pOk}/7</b><span>protein</span></div><div><b>${w.sleep?(w.sleep/60).toFixed(1).replace('.',','):'–'}</b><span>sa uyku</span></div><div><b>${w.steps?Math.round(w.steps/1000):'–'}b</b><span>adım</span></div></div><button class="pri" data-a="wshare">Paylaş</button>`]}
+function drawWrap(){let o=$('#wrapv');if(!WR){if(o)o.remove();return}const sl=wrapSlides(WR.w);if(!o){o=document.createElement('div');o.id='wrapv';o.setAttribute('role','dialog');o.setAttribute('aria-label','Haftalık özet');document.body.appendChild(o)}
+  o.innerHTML=`<div class="wbars">${sl.map((_,i)=>`<i class="${i<WR.i?'on':i===WR.i?'cur':''}"></i>`).join('')}</div><button class="wx" data-a="wclose" aria-label="Kapat">×</button><div class="wslide s${WR.i}" data-a="wnext">${sl[WR.i]}</div><button class="wprev" data-a="wback" aria-label="Önceki"></button>`;
+  if(WR.i===sl.length-1)confetti(90)}
+async function shareWrap(){const w=WR.w;try{await document.fonts.ready}catch(e){}const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d');
+  const bg=g.createRadialGradient(540,0,50,540,0,1400);bg.addColorStop(0,'#5a0000');bg.addColorStop(.55,'#120000');bg.addColorStop(1,'#000');g.fillStyle=bg;g.fillRect(0,0,1080,1920);
+  const F=(wgt,sz)=>`${wgt} ${sz}px "Space Grotesk", Inter, sans-serif`;g.fillStyle='#e10600';g.font=F(700,64);g.fillText('HER',90,170);const hw=g.measureText('HER').width;g.fillStyle='#fff';g.fillText('KÜL',90+hw,170);
+  g.fillStyle='#9a9aa2';g.font=F(500,40);g.fillText(`${nice(w.st)} – ${nice(w.end)}`.toLocaleUpperCase('tr-TR'),90,250);g.fillStyle='#fff';g.font=F(700,120);g.fillText('HAFTAM',90,390);
+  const items=[[w.tr,'antrenman'],[Math.round(w.vol).toLocaleString('tr-TR')+' kg','toplam hacim'],[w.prs.length,'yeni rekor'],[w.pOk+'/7','protein hedefi'],[w.sleep?(w.sleep/60).toFixed(1).replace('.',',')+' sa':'–','ort. uyku'],[w.steps?Math.round(w.steps/1000)+' bin':'–','adım']];
+  const rr=(x,y,ww,hh,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+ww,y,x+ww,y+hh,r);g.arcTo(x+ww,y+hh,x,y+hh,r);g.arcTo(x,y+hh,x,y,r);g.arcTo(x,y,x+ww,y,r);g.closePath()};
+  items.forEach(([v,l],i)=>{const x=90+(i%2)*470,y=520+Math.floor(i/2)*330;g.fillStyle='rgba(255,255,255,.06)';g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=2;rr(x,y,430,290,36);g.fill();g.stroke();g.fillStyle=i===2?'#ffd60a':'#fff';g.font=F(700,String(v).length>6?66:96);g.fillText(String(v),x+36,y+150);g.fillStyle='#9a9aa2';g.font=F(500,38);g.fillText(l.toLocaleUpperCase('tr-TR'),x+36,y+230)});
+  g.fillStyle='#e10600';g.fillRect(90,1560,120,8);g.fillStyle='#fff';g.font=F(600,44);g.fillText(w.prs[0]?'🏆 '+w.prs[0].n+' · '+w.prs[0].t:'Disiplin her şeydir.',90,1650);g.fillStyle='#6b6b73';g.font=F(500,34);g.fillText('Herkül ile takip edildi',90,1800);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)return;const file=new File([blob],'herkul-haftam.png',{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Herkül · Haftam'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='herkul-haftam.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+
 /* dinlenme sayacı */
 let REST=null,restIv=null,actx=null,beepNode=null;try{REST=JSON.parse(localStorage.getItem('herkul_rest')||'null')}catch(e){}
 function restSave(){try{localStorage.setItem('herkul_rest',JSON.stringify(REST))}catch(e){}}
@@ -512,7 +645,7 @@ function vBeslenme(){
   const wkI=S.bpWk??Math.min(3,Math.floor(bpIdx(S.date)/7)),W=P.weeks[wkI];
   const tot4=P.total28+P.kreatin28;
   return`<section class="hero"><div class="wrap">${dateBar()}
-    <h2 style="font-size:40px">${esc(DOWL[pd(S.date).getDay()])} · ${d.tr?'Antrenman günü':'Dinlenme / tenis günü'}</h2>
+    <h2 class="hh">${esc(DOWL[pd(S.date).getDay()])} · ${d.tr?'Antrenman günü':'Dinlenme / tenis günü'}</h2>
     ${pre?`<p style="margin:4px 0 10px;color:#ff8a80;font-weight:600">Plan ${esc(nice(P.start))} tarihinde başlıyor. Bu, o güne denk gelen günün önizlemesi.</p>`:''}
     <div class="kv">
       <div><small>Kalori</small><b>${d.kcal}</b><small>hedef ${d.target}</small></div>
@@ -692,10 +825,10 @@ function drawHealth(){const ds=Array.from({length:30},(_,i)=>addD(S.date,i-29)),
   const rh=$('#cRh');if(rh)line(rh,[{pts:pt('rhr'),c:'var(--acc)',w:2,dots:true,n:'Dinlenik nabız'}],{});
   const hv=$('#cHv');if(hv)line(hv,[{pts:pt('hrv'),c:'#f5f5f5',w:2,dots:true,n:'HRV ms'}],{});}
 
-function dial(frac,color,big,unit,label,sub,href){const R=44,C=2*Math.PI*R,f=Math.max(0,Math.min(1,frac||0));return`<a class="dial" href="${href||'#saglik'}" style="--dc:${color}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${R}" class="dtr"/><circle cx="50" cy="50" r="${R}" class="dgl" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="${R}" class="dva" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/></svg><div class="dct"><b>${big}</b>${unit?`<i>${unit}</i>`:''}</div><span class="dl">${label}</span>${sub?`<span class="ds">${sub}</span>`:''}</a>`}
+function dial(frac,color,big,unit,label,sub,href){const R=44,C=2*Math.PI*R,f=Math.max(0,Math.min(1,frac||0));return`<a class="dial${ANIM?' anim':''}" href="${href||'#saglik'}" style="--dc:${color}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${R}" class="dtr"/><circle cx="50" cy="50" r="${R}" class="dgl" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-f)).toFixed(1)}" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="${R}" class="dva" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-f)).toFixed(1)}" transform="rotate(-90 50 50)"/></svg><div class="dct"><b>${big}</b>${unit?`<i>${unit}</i>`:''}</div><span class="dl">${label}</span>${sub?`<span class="ds">${sub}</span>`:''}</a>`}
 const recColor=sc=>sc==null?'#3a3a3a':sc>=67?'#16ec06':sc>=34?'#ffde00':'#ff0026';
 function ringSvg(v1,t1,v2,t2,center,sub){const C1=2*Math.PI*56,C2=2*Math.PI*40,f1=Math.min(1,t1?v1/t1:0),f2=Math.min(1,t2?v2/t2:0);
-  return`<svg class="rg" viewBox="0 0 132 132" role="img" aria-label="Kalori ve protein halkası"><circle cx="66" cy="66" r="56" fill="none" stroke="#2a0606" stroke-width="12"/><circle cx="66" cy="66" r="56" fill="none" stroke="#e10600" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C1}" stroke-dashoffset="${C1*(1-f1)}" transform="rotate(-90 66 66)"/><circle cx="66" cy="66" r="40" fill="none" stroke="#262626" stroke-width="9"/><circle cx="66" cy="66" r="40" fill="none" stroke="#f2f2f2" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C2}" stroke-dashoffset="${C2*(1-f2)}" transform="rotate(-90 66 66)"/><text x="66" y="66" text-anchor="middle" fill="#fff" font-family="Barlow Condensed" font-weight="700" font-size="30">${esc(center)}</text><text x="66" y="84" text-anchor="middle" fill="#9a9a9a" font-size="11">${esc(sub)}</text></svg>`}
+  return`<svg class="rg" viewBox="0 0 132 132" role="img" aria-label="Kalori ve protein halkası"><circle cx="66" cy="66" r="56" fill="none" stroke="#2a0606" stroke-width="12"/><circle cx="66" cy="66" r="56" fill="none" stroke="#e10600" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C1}" stroke-dashoffset="${C1*(1-f1)}" transform="rotate(-90 66 66)"/><circle cx="66" cy="66" r="40" fill="none" stroke="#262626" stroke-width="9"/><circle cx="66" cy="66" r="40" fill="none" stroke="#f2f2f2" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C2}" stroke-dashoffset="${C2*(1-f2)}" transform="rotate(-90 66 66)"/><text x="66" y="66" text-anchor="middle" fill="#fff" font-family=var(--fd) font-weight="700" font-size="30">${esc(center)}</text><text x="66" y="84" text-anchor="middle" fill="#9a9a9a" font-size="11">${esc(sub)}</text></svg>`}
 function sparkSvg(vals){const v=vals.filter(x=>x!=null);if(v.length<2)return'';const mn=Math.min(...v),mx=Math.max(...v),W=96,H=36;const pts=vals.map((x,i)=>x==null?null:[i/(vals.length-1)*W,H-4-(mx===mn?.5:(x-mn)/(mx-mn))*(H-8)]).filter(Boolean);return`<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="7 günlük HRV"><polyline fill="none" stroke="#e10600" stroke-width="2.2" stroke-linejoin="round" points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ')}"/><circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="3" fill="#e10600"/></svg>`}
 function vBugun(){
   const d=day(S.date),t=targets(S.date),x=tot(d),s=sett(),fit=d.fit||{},af=fd(S.date)||{};
@@ -711,13 +844,13 @@ function vBugun(){
   return`<section class="hero"><div class="wrap">${dateBar()}
     <div class="tday-h"><div><small>${esc(DOWL[dw])} · ${esc(nice(S.date))}</small><h2>${esc(pr.t?pr.t.split('(')[0].trim():'Gün')}</h2>${phTxt?`<span class="pill">${esc(phTxt)}</span>`:''}</div></div>
     <div class="dials">
-      ${dial(rec?rec.score/100:0,recColor(rec?rec.score:null),rec?rec.score:'–',rec?'%':'','Toparlanma',`HRV ${af.hrv!=null?r0(af.hrv):'–'} · nabız ${af.rhr??'–'}`)}
-      ${dial(stp?stp/num(s.stepT||10000):0,'#ff3b30',stp?(stp>=10000?(stp/1000).toFixed(1).replace('.',',')+'<small>B</small>':Number(stp).toLocaleString('tr-TR')):'–','','Adım',`hedef ${(num(s.stepT||10000)/1000).toLocaleString('tr-TR')} bin`,'#saglik')}
+      ${dial(rec?rec.score/100:0,recColor(rec?rec.score:null),rec?cnt(rec.score):'–',rec?'%':'','Toparlanma',`HRV ${af.hrv!=null?r0(af.hrv):'–'} · nabız ${af.rhr??'–'}`)}
+      ${dial(stp?stp/num(s.stepT||10000):0,'#ff3b30',stp?(stp>=10000?(stp/1000).toFixed(1).replace('.',',')+'<small>B</small>':cnt(stp)):'–','','Adım',`hedef ${(num(s.stepT||10000)/1000).toLocaleString('tr-TR')} bin`,'#saglik')}
       ${dial(sl?sl.asleep/60/num(s.sleepT||8):0,'#4aa8ff',sl?hm(sl.asleep).replace(' sa ',':').replace(' dk','').replace('sa','').trim():'–','','Uyku',sl&&sl.eff!=null?`verim %${r0(sl.eff)}`:`hedef ${s.sleepT||8} sa`)}
     </div>
   </div></section>
   <div class="wrap main"><div class="tgrid"><div class="grid">
-    <div class="card ncard"><div class="nhead"><span class="lab">Beslenme</span><span class="nbig"><b>${left>=0?left.toLocaleString('tr-TR'):'+'+(-left).toLocaleString('tr-TR')}</b> ${left>=0?'kcal kaldı':'kcal fazla'}</span></div><div class="ringc">
+    <div class="card ncard"><div class="nhead"><span class="lab">Beslenme</span><span class="nbig"><b>${left>=0?cnt(left):'+'+cnt(-left)}</b> ${left>=0?'kcal kaldı':'kcal fazla'}</span></div><div class="ringc">
       <div class="mbars">${[['Kalori',x.kcal,kT,'','#e10600'],['Protein',x.p,pT,' g','#f2f2f2'],['Karbonhidrat',x.c,P?P.c:t.c,' g','#8c8c8c'],['Yağ',x.f,P?P.f:t.f,' g','#5e5e5e']].map(([n,v,g,u,c])=>`<div class="mb"><div class="r"><small>${n}</small><span>${r0(v).toLocaleString('tr-TR')} / ${r0(g).toLocaleString('tr-TR')}${u}</span></div>${bar(v,g,c)}</div>`).join('')}</div></div>
       <div class="chips"><span class="chip">${ico('droplet')}${(num(d.water)/1000).toFixed(2).replace('.',',')} / ${(s.waterT/1000).toFixed(1).replace('.',',')} L<button data-a="w+" aria-label="250 ml su ekle">+250</button></span>
         <span class="chip">${ico('walk')}${stp?Number(stp).toLocaleString('tr-TR'):'–'} adım</span>
@@ -725,6 +858,7 @@ function vBugun(){
     <a class="card recov" href="#saglik" style="text-decoration:none;color:inherit"><div class="score" style="border-color:${rec?(rec.score>=67?'#22c55e':rec.score>=34?'#f2f2f2':'#e10600'):'#333'}">${rec?rec.score:'–'}</div>
       <div class="t"><b>${rec?(rec.score>=67?'Toparlanma iyi':rec.score>=34?'Toparlanma orta':'Toparlanma düşük'):'Toparlanma verisi yok'}</b>
       <p>${sl?'Uyku '+hm(sl.asleep):'Uyku –'} · HRV ${af.hrv!=null?r0(af.hrv):'–'} · nabız ${af.rhr??'–'}</p></div>${sparkSvg(hrv7)}</a>
+    ${[0,1].includes(dw)&&S.date===ymd(new Date())?`<button class="wteaser" data-a="wopen" data-st="${weekStart(addD(S.date,dw===0?0:-7))}"><span>✦</span><div><b>${dw===0?'Bu haftanın':'Geçen haftanın'} özeti hazır</b><small>Antrenman, rekorlar, uyku: hepsi tek bakışta</small></div><i>›</i></button>`:''}
     ${gym?`<a class="wcard" href="#antrenman"><div><small>Antrenman · 20:00</small><b>${esc(pr.t.split('(')[0].trim())}</b><small>${exs.length} hareket · ~${exs.length>=8?80:75} dk</small></div><span class="go">${ico('player-play')}</span></a>`:
       `<a class="wcard rest" href="#antrenman"><div><small>${esc(DOWL[dw])}</small><b>${esc(pr.t||'Dinlenme')}</b><small>${/tenis/i.test(pr.t)?'Tenis günü · kaydı Antrenman sekmesine ekle':'Hafif yürüyüş, esneme, bol su'}</small></div><span class="go">${ico('chevron-right')}</span></a>`}
   </div><div class="grid">
@@ -764,7 +898,7 @@ function vBugun(){
 function vAntrenman(){
   const d=day(S.date),dw=pd(S.date).getDay(),pr=sett().program[dw]||{t:'',ex:''};
   const ws=d.workouts||[];
-  return`<section class="hero"><div class="wrap">${dateBar()}<h2 style="font-size:36px">${esc(DOWL[dw])} · ${esc(pr.t||'—')}</h2>
+  return`<section class="hero"><div class="wrap">${dateBar()}<h2 class="hh">${esc(DOWL[dw])} · ${esc(pr.t||'—')}</h2>
     ${parseEx(pr.ex).filter(e=>e.n).length>=3?'':`<p style="opacity:.85;margin:6px 0 6px">${esc(String(pr.ex||'').split('\n').join(' · '))}</p>`}${(()=>{const n=phaseNote(progPhase(S.date));return n?`<p style="margin:0 0 12px;font-weight:600;color:#ff8a80">${esc(n)}</p>`:'<div style="height:6px"></div>'})()}
     <div class="row"><button class="pri" data-a="wplan">Planı bugüne yükle</button><button style="background:rgba(255,255,255,.12);color:#fff" data-a="wnew">Boş antrenman ekle</button></div></div></section>
   <div class="wrap main grid">
@@ -796,7 +930,8 @@ function vHafta(){
   const steps=rows.map(r=>fd(r.dt)?.steps??num(r.d.fit?.steps)).filter(Boolean),as=steps.length?steps.reduce((a,b)=>a+b)/steps.length:0;
   const pT=targets(S.date).p,mp=sett().mealPlan;
   return`<section class="hero"><div class="wrap"><div class="datebar"><button data-a="wprev" aria-label="Önceki hafta">‹</button><strong>${nice(st)} – ${nice(days[6])}</strong><button data-a="wnext" aria-label="Sonraki hafta">›</button></div>
-    <h2 style="font-size:40px">${logged.length?`Ortalama ${r0(avg('kcal'))} kcal, ${r0(avg('p'))} g protein`:'Bu hafta henüz kayıt yok'}</h2>
+    <button class="wbtn" data-a="wopen" data-st="${st}">✦ Haftanın özetini oynat</button>
+    <h2 class="hh">${logged.length?`Ortalama ${r0(avg('kcal'))} kcal, ${r0(avg('p'))} g protein`:'Bu hafta henüz kayıt yok'}</h2>
     <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:14px">
       <div class="stat"><small>Antrenman</small><b>${trainN} gün</b></div>
       <div class="stat"><small>Protein hedefi tutan gün</small><b>${logged.filter(r=>r.x.p>=pT*0.9).length} / ${logged.length}</b></div>
@@ -840,7 +975,7 @@ function vIlerleme0(){
   const w=ds.filter(d=>num(d.body.weight)),last=w[w.length-1],first=w[0];
   const bf=ds.filter(d=>num(d.body.bf)),lb=bf[bf.length-1];
   const lean=last&&lb?r1(num(last.body.weight)*(1-num(lb.body.bf)/100)):0;
-  return`<section class="hero"><div class="wrap"><h2 style="font-size:34px">${last?`${last.body.weight} kg${first&&first!==last?` · başlangıçtan ${num(last.body.weight)-num(first.body.weight)>0?'+':''}${r1(num(last.body.weight)-num(first.body.weight))} kg`:''}`:'İlk ölçümünü aşağıdan gir'}</h2>
+  return`<section class="hero"><div class="wrap"><h2 class="hh">${last?`${last.body.weight} kg${first&&first!==last?` · başlangıçtan ${num(last.body.weight)-num(first.body.weight)>0?'+':''}${r1(num(last.body.weight)-num(first.body.weight))} kg`:''}`:'İlk ölçümünü aşağıdan gir'}</h2>
     <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:14px">
       <div class="stat"><small>Yağ oranı</small><b>${lb?lb.body.bf+' %':'–'}</b><small>Hedef %13–17</small></div>
       <div class="stat"><small>Yağsız kütle (tahmini)</small><b>${lean?lean+' kg':'–'}</b></div>
@@ -859,7 +994,7 @@ function strengthData(){const by={};for(const d of allDays())for(const w of d.wo
 function vGuc(){const by=strengthData(),names=Object.keys(by).sort((a,b)=>by[b].length-by[a].length);const sel=S.gEx&&by[S.gEx]?S.gEx:names[0];
   const wk={};for(const d of allDays())for(const w of d.workouts||[])for(const e of w.ex||[]){if(!e.n)continue;const st=weekStart(d.date);wk[st]=(wk[st]||0)+workSets(e).length}
   const m=sel?exMeta(sel):null,arr=sel?by[sel]:[],best=arr.reduce((a,b)=>b.e1>a?b.e1:a,0);
-  return`<section class="hero"><div class="wrap"><h2 style="font-size:36px">${sel?esc(sel):'Henüz ağırlık kaydı yok'}</h2>${sel?`<p class="mut" style="margin:6px 0 0">Tahmini 1 tekrar maksimum: <b style="color:#fff">${r1(best)} kg</b> · ${arr.length} seans</p>`:'<p class="mut">Antrenman sekmesinde set, tekrar ve kg girdikçe güç grafiklerin burada oluşur.</p>'}</div></section>
+  return`<section class="hero"><div class="wrap"><h2 class="hh">${sel?esc(sel):'Henüz ağırlık kaydı yok'}</h2>${sel?`<p class="mut" style="margin:6px 0 0">Tahmini 1 tekrar maksimum: <b style="color:#fff">${r1(best)} kg</b> · ${arr.length} seans</p>`:'<p class="mut">Antrenman sekmesinde set, tekrar ve kg girdikçe güç grafiklerin burada oluşur.</p>'}</div></section>
   <div class="wrap main grid">
     ${names.length?`<div class="card"><label>Hareket<select id="gEx">${names.map(n=>`<option ${n===sel?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
       ${(()=>{const u=musOf(sel);return m||u?`<div style="display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap">${m?`<img class="exth" style="width:84px;height:84px" src="img/ex/${m.img}-1.webp" alt="">`:''}${u?bodyMap(u[0],u[1],'bmap lg'):''}${u?`<div class="kas">${u[0].map(k=>`<span class="p">${esc(TRM[k]||k)}</span>`).join('')}${u[1].map(k=>`<span>${esc(TRM[k]||k)}</span>`).join('')}</div>`:''}</div>`:''})()}
@@ -927,7 +1062,10 @@ function render(){
   renderNav();
   if(!KEY){$('#app').innerHTML=vConnect();renderBanner();return}
   const v={saglik:vSaglik,beslenme:vBeslenme,plan:()=>setSeg()+vPlan(),bugun:vBugun,antrenman:vAntrenman,hafta:vHafta,ilerleme:vIlerleme,ayarlar:vAyarlar}[S.tab]||vBugun;
+  ANIM=S.tab!==lastTab||firstPaint;lastTab=S.tab;
   const y=scrollY;$('#app').innerHTML=v();scrollTo(0,y);
+  if(ANIM){firstPaint=false;runCounts();$('#app').classList.remove('enter');void $('#app').offsetWidth;$('#app').classList.add('enter')}
+  checkGoals();
   if(S.tab==='ilerleme'&&S.sub==='hafta'&&S.wk){const o=$('#wkout');if(o)o.textContent=S.wk}
   if(S.tab==='ilerleme')drawCharts();if(S.tab==='hafta'){S.tab='ilerleme';S.sub='hafta'}
   if(S.tab==='saglik')drawHealth();
@@ -1068,7 +1206,8 @@ document.addEventListener('click',e=>{
     setdel:()=>upd(S.date,d=>setMut(d,wi,ei,(e,ss)=>{ss.pop()})),
     setw:()=>upd(S.date,d=>setMut(d,wi,ei,(e,ss)=>{const x=ss[+b.dataset.i];x.w=!x.w})),
     setnote:()=>{const k=wi+'-'+ei+'-'+b.dataset.i;S.sn=S.sn===k?'':k;render();const el=document.querySelector(`.snote[data-w="${wi}"][data-e="${ei}"][data-set="${b.dataset.i}"]`);if(el)el.focus()},
-    setok:()=>{const i=+b.dataset.i;let start=0,warm=false,ex=null;upd(S.date,d=>setMut(d,wi,ei,(e,ss)=>{const x=ss[i];ex=e;warm=x.w;if(!x.done){const card=b.closest('.set'),ph=card?[...card.querySelectorAll('input[type=number]')].map(n=>n.placeholder):[];if(!num(x.kg)&&num(String(ph[0]||'').replace(',','.')))x.kg=String(ph[0]).replace(',','.');if(!num(x.r)&&num(ph[1]))x.r=ph[1];x.done=true;start=1}else x.done=false}));if(start&&ex)restStart(restFor(ex,warm))},
+    setok:()=>{const i=+b.dataset.i;let start=0,warm=false,ex=null;upd(S.date,d=>setMut(d,wi,ei,(e,ss)=>{const x=ss[i];ex=e;warm=x.w;if(!x.done){const card=b.closest('.set'),ph=card?[...card.querySelectorAll('input[type=number]')].map(n=>n.placeholder):[];if(!num(x.kg)&&num(String(ph[0]||'').replace(',','.')))x.kg=String(ph[0]).replace(',','.');if(!num(x.r)&&num(ph[1]))x.r=ph[1];x.done=true;start=1}else x.done=false}));if(start&&ex){restStart(restFor(ex,warm));const e2=day(S.date).workouts[wi].ex[ei];if(!warm&&prSetIndex(e2,S.date)===i){const y=exSets(e2)[i];celebrate('YENİ REKOR!',`${esc(e2.n)} · ${num(y.kg)?fkg(y.kg)+' kg × '+y.r:y.r+' tekrar'}`)}}},
+    wopen:()=>openWrap(b.dataset.st||weekStart(S.date)),wclose:()=>{WR=null;drawWrap()},wnext:()=>{if(!WR)return;const n=wrapSlides(WR.w).length;if(WR.i<n-1){WR.i++;drawWrap()}},wback:()=>{if(WR&&WR.i>0){WR.i--;drawWrap()}},wshare:()=>{shareWrap()},
     'rest-':()=>restAdj(-15),'rest+':()=>restAdj(15),restx:()=>restStop(),
     exdel:()=>upd(S.date,d=>d.workouts[wi].ex.splice(ei,1)),
     wkai:weekAi,
@@ -1108,8 +1247,10 @@ function useFit(j,src){if(!j||!j.days)return;const cur=S.fit?Date.parse(S.fit.ge
 try{const f=JSON.parse(localStorage.getItem('herkul_fit')||'null');if(f&&f.days)S.fit=f}catch(e){}
 function loadFit(){}
 function start(d){if(d&&d.tab)S.tab=d.tab;if(d&&d.date)S.date=d.date;const h=location.hash.slice(1);if(ROUTES.includes(h))S.tab=h==='hafta'?'ilerleme':h;render();initDb();loadFit();loadBp()}
-restTick();
-const APP_VER='2026.12.20-3';
+restTick();splash();
+/* iOS: üst üste dokunmada yakınlaştırmayı engelle */
+let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<350&&!e.target.closest('input,textarea,select')){e.preventDefault()}lastTouch=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+const APP_VER='2026.12.20-4';
 if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;if(!Object.keys(dirty).length)location.reload()})}
 /* yeni sürüm kontrolü: uygulama öne gelince sunucudaki sürüm farklıysa yenile */
 async function verCheck(){try{const t=await fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER&&!Object.keys(dirty).length){let k='';try{k=sessionStorage.getItem('herkul_rl')}catch(e){}if(k!==m[1]){try{sessionStorage.setItem('herkul_rl',m[1])}catch(e){}location.reload()}}}catch(e){}}
