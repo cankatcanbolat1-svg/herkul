@@ -244,6 +244,70 @@ details.fold>div{padding-bottom:16px}
 .bpico{width:44px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:0 0 auto}.bpico img{width:28px;height:28px}
 header h1{white-space:nowrap}
 @media(max-width:600px){header h1{font-size:22px}#store{font-size:11px;max-width:110px;text-align:right;line-height:1.2}.tday-h h2{font-size:32px}.ringc svg.rg{width:118px;height:118px}.ringc{gap:12px}.exgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.exbody{padding:10px}.exbody b{font-size:14px}.exbody .sr{font-size:20px}}
+
+/* ===== TEMA v3: WHOOP tarzı veri ekranları + Hevy tarzı set kaydı ===== */
+:root{--bg:#000;--card:#0c0c0e;--card2:#141417;--line:#1f1f24;--soft:#18181c;--mut:#8b8b93;--ink:#f5f5f7;--acc:#e10600;--ok:#16ec06}
+body{background:#000;font-feature-settings:"tnum" 1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px}
+.hero{background:radial-gradient(120% 90% at 50% 0%,#140202 0%,#000 60%);border-bottom:0}
+header{background:rgba(0,0,0,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.lab,.sec-t h3,.seth span,.wstats small,.dl{font-family:Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:700;color:var(--mut)}
+.sec-t h3{font-size:12px}
+h2{letter-spacing:.01em}
+.tday-h h2{text-transform:uppercase;font-size:34px;letter-spacing:.02em}
+.pill{background:rgba(225,6,0,.14);color:#ff6b61;border:1px solid rgba(225,6,0,.35)}
+/* halkalar */
+.dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.dial{position:relative;display:grid;justify-items:center;text-decoration:none;color:#fff;padding:4px 0 2px}
+.dial svg{width:min(100%,150px);aspect-ratio:1;display:block}
+.dial .dtr{fill:none;stroke:#1c1c21;stroke-width:7}.dial .dgl{fill:none;stroke:var(--dc);stroke-width:13;stroke-linecap:round;opacity:.16}.dial svg{overflow:visible}
+.dial .dva{fill:none;stroke:var(--dc);stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .8s ease}
+.dial .dct{position:absolute;top:0;left:0;right:0;aspect-ratio:1;max-width:150px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:1px}
+.dial .dct b{font-family:"Barlow Condensed",sans-serif;font-size:clamp(28px,8vw,44px);line-height:1;font-weight:700}
+.dial .dct b small{font-size:.55em;margin-left:1px}
+.dial .dct i{font-style:normal;font-family:"Barlow Condensed",sans-serif;font-size:clamp(16px,4vw,22px);color:var(--mut);margin-top:6px}
+.dial .dl{margin-top:8px;color:var(--dc)}
+.dial .ds{font-size:11.5px;color:var(--mut);text-align:center;margin-top:2px;line-height:1.3}
+@media(min-width:900px){.dials{max-width:620px;gap:24px}}
+.bigdial{max-width:300px;margin:6px auto 0}.bigdial .dial svg,.bigdial .dial .dct{max-width:220px;width:220px}.bigdial .dial .dct b{font-size:64px}.bigdial .dial .dct i{font-size:28px}.bigdial .dl{font-size:13px}.bigdial .ds{font-size:14px;color:#ddd}
+.stat b,.ring{font-family:"Barlow Condensed",Inter,sans-serif}
+/* beslenme kartı */
+.ncard .nhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.ncard .nbig{color:var(--mut);font-size:13px}.ncard .nbig b{font-family:"Barlow Condensed",sans-serif;font-size:30px;color:#fff;margin-right:4px}
+.ncard .ringc svg:first-child{max-width:120px}
+.mb .r small{text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:700;color:var(--mut)}
+.bar{height:8px;border-radius:99px;background:#1c1c21}.bar i{border-radius:99px}
+.recov{display:none}
+/* antrenman kartı (Başla) */
+.wcard{background:linear-gradient(135deg,#e10600,#8a0400);box-shadow:0 10px 30px rgba(225,6,0,.25);border-radius:18px}
+.wcard b{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;font-size:28px;letter-spacing:.02em}
+.wcard .go{width:52px;height:52px;border-radius:50%;background:#fff;color:var(--acc);display:grid;place-items:center}
+.wcard .go svg{stroke:var(--acc)!important}
+.wcard.rest{background:var(--card);border:1px solid var(--line);box-shadow:none}.wcard.rest .go{background:var(--soft)}.wcard.rest .go svg{stroke:#fff!important}
+/* öğün satırları */
+.mrow{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.mrow.next{border-color:rgba(225,6,0,.6);box-shadow:inset 3px 0 0 var(--acc)}
+/* Hevy tarzı set tablosu */
+.wstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px;padding:12px;border-radius:14px;background:var(--card2)}
+.wstats div{display:grid;gap:2px}.wstats b{font-family:"Barlow Condensed",sans-serif;font-size:22px;white-space:nowrap}.wstats b small{font-size:13px;color:var(--mut);margin-left:2px}
+.exc{background:var(--card2);border-color:var(--line);border-radius:16px}
+.exn{color:#5aa9ff;font-size:17px;border-bottom-color:transparent}
+.exn:focus{border-bottom-color:#5aa9ff}
+.seth,.set{grid-template-columns:34px 58px minmax(0,1fr) minmax(0,1fr) 44px 30px}
+.seth span{text-align:center;font-size:10px;letter-spacing:.08em}
+.set .pv{font-size:13px;color:var(--mut);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set input{background:#0a0a0c;border-color:#24242a;border-radius:10px;min-height:44px;font-size:17px}
+.set .sn{min-height:44px;background:transparent;font-weight:800;color:#fff}
+.set .ok{min-height:40px;border-radius:10px;background:#24242a}
+.set.done{background:rgba(22,236,6,.08);border-radius:12px}
+.set.done .ok{background:var(--ok);color:#000}
+.set.done input{border-color:transparent;background:transparent}
+.sug{background:rgba(22,236,6,.08);color:#7dffa0}
+.prb{background:linear-gradient(135deg,#ffd60a,#ff9f0a)!important}
+#rest{background:rgba(20,0,0,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+nav{background:rgba(0,0,0,.88)!important;border-top:1px solid #16161a}
+nav a.on{color:#fff!important}nav a.on svg{stroke:var(--acc)}
+@media(max-width:380px){.seth,.set{grid-template-columns:30px 50px minmax(0,1fr) minmax(0,1fr) 40px 26px}.set input{font-size:16px}}
 </style>
 <main id="app"><div class="wrap main"><p class="mut">Yükleniyor…</p></div></main>
 
@@ -386,11 +450,12 @@ function exCard(e,wi,ei){
   <div class="exh">${m?`<img class="exth" src="img/ex/${m.img}-0.webp" alt="">`:`<span class="exth exph">${ico('barbell')}</span>`}
     <div class="exhn"><input class="exn" data-w="${wi}" data-e="${ei}" data-k="n" value="${esc(e.n)}" placeholder="Hareket adı" aria-label="Hareket adı"><span class="mut">${e.plan?'Plan '+esc(e.plan)+' · ':''}${done}/${tot} set</span></div>
     <button class="x ghost" data-a="exdel" data-w="${wi}" data-e="${ei}" aria-label="Hareketi sil">×</button></div>
-  ${p?`<div class="prev">${esc(prevStr(p))}</div>`:''}
+  ${p?`<div class="prev">Son seans: ${esc(nice(p.date))} · en iyi ${num(p.kg)?fkg(p.kg)+' kg':p.reps+' tekrar'}</div>`:''}
   ${sg?`<div class="sug">${ico('trending-up')}<span>${esc(sg.t)}</span></div>`:''}
-  <div class="sets"><div class="seth"><span>Set</span><span>kg</span><span>Tekrar</span><span></span><span></span></div>
+  <div class="sets"><div class="seth"><span>Set</span><span>Önceki</span><span>kg</span><span>Tekrar</span><span>✓</span><span></span></div>
   ${sets.map((x,si)=>{const lab=x.w?'Is':String(++wn),ps=p&&!x.w?p.sets[wn-1]:null,open=x.note||(S.sn===wi+'-'+ei+'-'+si);return`<div class="set${x.done?' done':''}${x.w?' wu':''}">
     <button class="sn" data-a="setw" data-w="${wi}" data-e="${ei}" data-i="${si}" title="Isınma seti yap/kaldır" aria-label="Set ${lab}, ısınma işaretini değiştir">${lab}</button>
+    <span class="pv">${ps?(num(ps.kg)?fkg(ps.kg)+'×'+esc(ps.r):esc(ps.r)):'–'}</span>
     <input type="number" inputmode="decimal" step="0.5" data-w="${wi}" data-e="${ei}" data-set="${si}" data-sk="kg" value="${esc(x.kg)}" placeholder="${ps&&num(ps.kg)?fkg(ps.kg):'kg'}" aria-label="Set ${lab} kg">
     <input type="number" inputmode="numeric" data-w="${wi}" data-e="${ei}" data-set="${si}" data-sk="r" value="${esc(x.r)}" placeholder="${ps?esc(ps.r):'tekrar'}" aria-label="Set ${lab} tekrar">
     <button class="ok" data-a="setok" data-w="${wi}" data-e="${ei}" data-i="${si}" aria-label="Set ${lab} tamamlandı" aria-pressed="${!!x.done}">✓</button>
@@ -586,8 +651,8 @@ function vSaglik(){
   const d=fd(S.date)||{date:S.date},rec=recovery(S.date),s=d.sleep,sb=sleepBase(S.date),i=syncInfo();
   const col=rec?(rec.score>=67?'var(--ok)':rec.score>=34?'#f5f5f5':'var(--acc)'):'var(--mut)';
   return`<section class="hero"><div class="wrap">${dateBar()}
-   <div class="heroGrid"><div><small style="opacity:.75">Toparlanma skoru (deneysel)</small><div class="ring" style="color:${col}">${rec?rec.score:'–'}</div>
-     <p style="opacity:.8;margin:6px 0 0">${rec?rec.parts.map(p=>`${p[0]} ${r0(p[1])}`).join(' · '):'Hesap için en az 5 günlük HRV/nabız geçmişi gerekiyor.'}</p></div>
+   <div class="heroGrid"><div class="bigdial">${dial(rec?rec.score/100:0,recColor(rec?rec.score:null),rec?rec.score:'–',rec?'%':'','Toparlanma',rec?rec.score>=67?'Yüklenmeye hazırsın':rec.score>=34?'Orta: planı uygula, zorlamadan':'Düşük: hafif tut, iyi uyu':'deneysel skor','#saglik')}
+     <p class="mut" style="margin:8px 0 0;text-align:center">${rec?'Bileşen puanları: '+rec.parts.map(p=>`${p[0]} ${r0(p[1])}`).join(' · '):'Hesap için en az 5 günlük HRV/nabız geçmişi gerekiyor.'}</p></div>
    <div class="stats">
     <div class="stat"><small>Uyku</small><b>${s?hm(s.asleep):'–'}</b>${s?`<small>${esc(s.start)} → ${esc(s.end)} · verim %${s.eff??'–'}</small>`:''}</div>
     <div class="stat"><small>Dinlenik nabız</small><b>${d.rhr??'–'}</b><small>bpm</small></div>
@@ -627,6 +692,8 @@ function drawHealth(){const ds=Array.from({length:30},(_,i)=>addD(S.date,i-29)),
   const rh=$('#cRh');if(rh)line(rh,[{pts:pt('rhr'),c:'var(--acc)',w:2,dots:true,n:'Dinlenik nabız'}],{});
   const hv=$('#cHv');if(hv)line(hv,[{pts:pt('hrv'),c:'#f5f5f5',w:2,dots:true,n:'HRV ms'}],{});}
 
+function dial(frac,color,big,unit,label,sub,href){const R=44,C=2*Math.PI*R,f=Math.max(0,Math.min(1,frac||0));return`<a class="dial" href="${href||'#saglik'}" style="--dc:${color}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${R}" class="dtr"/><circle cx="50" cy="50" r="${R}" class="dgl" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="${R}" class="dva" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/></svg><div class="dct"><b>${big}</b>${unit?`<i>${unit}</i>`:''}</div><span class="dl">${label}</span>${sub?`<span class="ds">${sub}</span>`:''}</a>`}
+const recColor=sc=>sc==null?'#3a3a3a':sc>=67?'#16ec06':sc>=34?'#ffde00':'#ff0026';
 function ringSvg(v1,t1,v2,t2,center,sub){const C1=2*Math.PI*56,C2=2*Math.PI*40,f1=Math.min(1,t1?v1/t1:0),f2=Math.min(1,t2?v2/t2:0);
   return`<svg class="rg" viewBox="0 0 132 132" role="img" aria-label="Kalori ve protein halkası"><circle cx="66" cy="66" r="56" fill="none" stroke="#2a0606" stroke-width="12"/><circle cx="66" cy="66" r="56" fill="none" stroke="#e10600" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C1}" stroke-dashoffset="${C1*(1-f1)}" transform="rotate(-90 66 66)"/><circle cx="66" cy="66" r="40" fill="none" stroke="#262626" stroke-width="9"/><circle cx="66" cy="66" r="40" fill="none" stroke="#f2f2f2" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C2}" stroke-dashoffset="${C2*(1-f2)}" transform="rotate(-90 66 66)"/><text x="66" y="66" text-anchor="middle" fill="#fff" font-family="Barlow Condensed" font-weight="700" font-size="30">${esc(center)}</text><text x="66" y="84" text-anchor="middle" fill="#9a9a9a" font-size="11">${esc(sub)}</text></svg>`}
 function sparkSvg(vals){const v=vals.filter(x=>x!=null);if(v.length<2)return'';const mn=Math.min(...v),mx=Math.max(...v),W=96,H=36;const pts=vals.map((x,i)=>x==null?null:[i/(vals.length-1)*W,H-4-(mx===mn?.5:(x-mn)/(mx-mn))*(H-8)]).filter(Boolean);return`<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="7 günlük HRV"><polyline fill="none" stroke="#e10600" stroke-width="2.2" stroke-linejoin="round" points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ')}"/><circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="3" fill="#e10600"/></svg>`}
@@ -643,9 +710,14 @@ function vBugun(){
   const extra=MEALS.flatMap(([k])=>(d.meals?.[k]||[]).filter(i=>i.src!=='plan'));
   return`<section class="hero"><div class="wrap">${dateBar()}
     <div class="tday-h"><div><small>${esc(DOWL[dw])} · ${esc(nice(S.date))}</small><h2>${esc(pr.t?pr.t.split('(')[0].trim():'Gün')}</h2>${phTxt?`<span class="pill">${esc(phTxt)}</span>`:''}</div></div>
+    <div class="dials">
+      ${dial(rec?rec.score/100:0,recColor(rec?rec.score:null),rec?rec.score:'–',rec?'%':'','Toparlanma',`HRV ${af.hrv!=null?r0(af.hrv):'–'} · nabız ${af.rhr??'–'}`)}
+      ${dial(stp?stp/num(s.stepT||10000):0,'#ff3b30',stp?(stp>=10000?(stp/1000).toFixed(1).replace('.',',')+'<small>B</small>':Number(stp).toLocaleString('tr-TR')):'–','','Adım',`hedef ${(num(s.stepT||10000)/1000).toLocaleString('tr-TR')} bin`,'#saglik')}
+      ${dial(sl?sl.asleep/60/num(s.sleepT||8):0,'#4aa8ff',sl?hm(sl.asleep).replace(' sa ',':').replace(' dk','').replace('sa','').trim():'–','','Uyku',sl&&sl.eff!=null?`verim %${r0(sl.eff)}`:`hedef ${s.sleepT||8} sa`)}
+    </div>
   </div></section>
   <div class="wrap main"><div class="tgrid"><div class="grid">
-    <div class="card"><div class="ringc">${ringSvg(x.kcal,kT,x.p,pT,left>=0?left.toLocaleString('tr-TR'):'+'+(-left),left>=0?'kcal kaldı':'kcal fazla')}
+    <div class="card ncard"><div class="nhead"><span class="lab">Beslenme</span><span class="nbig"><b>${left>=0?left.toLocaleString('tr-TR'):'+'+(-left).toLocaleString('tr-TR')}</b> ${left>=0?'kcal kaldı':'kcal fazla'}</span></div><div class="ringc">
       <div class="mbars">${[['Kalori',x.kcal,kT,'','#e10600'],['Protein',x.p,pT,' g','#f2f2f2'],['Karbonhidrat',x.c,P?P.c:t.c,' g','#8c8c8c'],['Yağ',x.f,P?P.f:t.f,' g','#5e5e5e']].map(([n,v,g,u,c])=>`<div class="mb"><div class="r"><small>${n}</small><span>${r0(v).toLocaleString('tr-TR')} / ${r0(g).toLocaleString('tr-TR')}${u}</span></div>${bar(v,g,c)}</div>`).join('')}</div></div>
       <div class="chips"><span class="chip">${ico('droplet')}${(num(d.water)/1000).toFixed(2).replace('.',',')} / ${(s.waterT/1000).toFixed(1).replace('.',',')} L<button data-a="w+" aria-label="250 ml su ekle">+250</button></span>
         <span class="chip">${ico('walk')}${stp?Number(stp).toLocaleString('tr-TR'):'–'} adım</span>
@@ -703,7 +775,7 @@ function vAntrenman(){
       <label>Süre (dk)<input type="number" inputmode="numeric" data-w="${wi}" data-k="min" value="${esc(w.min??'')}"></label>
       <label>Kalori (Fitbit)<input type="number" inputmode="numeric" data-w="${wi}" data-k="kcal" value="${esc(w.kcal??'')}"></label></div>
     <label style="margin-top:10px">Başlık<input data-w="${wi}" data-k="title" value="${esc(w.title||'')}"></label>
-    ${(()=>{const ws=(w.ex||[]).flatMap(e=>workSets(e));return ws.length?`<p class="mut" style="margin:10px 0 0">${ws.length} çalışma seti · toplam hacim ${Math.round(ws.reduce((t,x)=>t+num(x.kg)*num(x.r),0)).toLocaleString('tr-TR')} kg</p>`:''})()}
+    ${(()=>{const ws=(w.ex||[]).flatMap(e=>workSets(e));const prs=(w.ex||[]).filter(e=>prSetIndex(e,S.date)>=0).length;return ws.length?`<div class="wstats"><div><small>Süre</small><b>${w.min?esc(w.min)+'<small>dk</small>':'–'}</b></div><div><small>Hacim</small><b>${Math.round(ws.reduce((t,x)=>t+num(x.kg)*num(x.r),0)).toLocaleString('tr-TR')}<small>kg</small></b></div><div><small>Set</small><b>${ws.length}</b></div><div><small>Rekor</small><b>${prs?'🏆 '+prs:'–'}</b></div></div>`:''})()}
     ${(w.ex||[]).length?`<div class="excs">${w.ex.map((e,ei)=>exCard(e,wi,ei)).join('')}</div>`:''}
     <div class="row" style="margin-top:10px"><button data-a="exadd" data-w="${wi}">+ Hareket</button><button class="ghost" data-a="wdel" data-w="${wi}">Antrenmanı sil</button></div>
     <label style="margin-top:10px">Not<textarea data-w="${wi}" data-k="note" placeholder="Nasıl hissettin, RPE, ağrı…">${esc(w.note||'')}</textarea></label>
