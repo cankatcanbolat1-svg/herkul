@@ -873,7 +873,7 @@ function vAyarlar(){
   const s=sett(),t=targets(S.date);
   return setSeg()+`<div class="wrap main grid">
   <div class="card"><h2>Bağlantı</h2><p class="mut" style="margin:6px 0 10px">Veriler Google Drive'ındaki <b>herkul_veri.json</b> dosyasında. Fitbit verisi saatte bir Google tarafından güncellenir.${Object.keys(dirty).length?` Bekleyen kayıt: ${Object.keys(dirty).length}.`:''}</p>
-    <div class="row"><button data-a="resync">Şimdi senkronla</button><button class="ghost" data-a="logout">Bu cihazın bağlantısını kes</button></div></div>
+    <p class="mut" style="margin:0 0 10px">Uygulama sürümü: ${APP_VER}</p><div class="row"><button data-a="resync">Şimdi senkronla</button><button class="ghost" data-a="logout">Bu cihazın bağlantısını kes</button></div></div>
   <div class="card"><h2>Profil</h2><p class="mut">Kalori hedefleri buradan hesaplanır. Kilo, en son girdiğin tartı değerinden otomatik güncellenir.</p>
     <div class="f3" style="margin-top:10px">
       <label>Ad<input data-s="name" value="${esc(s.name)}"></label>
@@ -1109,7 +1109,11 @@ try{const f=JSON.parse(localStorage.getItem('herkul_fit')||'null');if(f&&f.days)
 function loadFit(){}
 function start(d){if(d&&d.tab)S.tab=d.tab;if(d&&d.date)S.date=d.date;const h=location.hash.slice(1);if(ROUTES.includes(h))S.tab=h==='hafta'?'ilerleme':h;render();initDb();loadFit();loadBp()}
 restTick();
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+const APP_VER='2026.12.20-3';
+if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;if(!Object.keys(dirty).length)location.reload()})}
+/* yeni sürüm kontrolü: uygulama öne gelince sunucudaki sürüm farklıysa yenile */
+async function verCheck(){try{const t=await fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER&&!Object.keys(dirty).length){let k='';try{k=sessionStorage.getItem('herkul_rl')}catch(e){}if(k!==m[1]){try{sessionStorage.setItem('herkul_rl',m[1])}catch(e){}location.reload()}}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck()});setTimeout(verCheck,4000);
 hot?.snapshot?.(()=>({tab:S.tab,date:S.date}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
