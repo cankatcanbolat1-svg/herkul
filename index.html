@@ -1652,6 +1652,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#camo'))camCl
 
 /* ===== v9: Market sekmesi, Tüm öğünler, sepetli yemek ekleme ===== */
 Object.assign(ICO,{
+ 'message-circle':'<path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1"/>',
  'shopping-cart':'<path d="M6 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 17h-11v-14h-2"/><path d="M6 5l14 1l-1 7h-13"/>',
  'stretching':'<path d="M16 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M5 20l5 -.5l1 -2"/><path d="M18 20v-5h-5.5l2.5 -6.5l-5.5 1l1.5 2"/>',
  'minus':'<path d="M5 12l14 0"/>',
@@ -1843,8 +1844,7 @@ function coachCard(date){const today=ymd(new Date());if(date!==today)return past
   let pm='';
   if(pmTime&&!pmDone)pm=`<div class="ck-ask pm"><div><b>Günün nasıl geçti?</b><small>5 kısa soru. Bu geceki uykun ve yarın için öneri çıkarırım.</small></div><button class="pri" data-x="ckopen" data-i="pm">Akşam kontrolü</button></div>`;
   else if(pmDone){const r=coachPM(pmDate);pm=`<details class="ck-res" data-k="ck_pm"${opn('ck_pm')}><summary><span class="ck-ic">${ico('moon')}</span><span class="ck-v"><b>Akşam özeti</b><small>${r.R.length?esc(r.R[0].t)+(r.R.length>1?` ve ${r.R.length-1} konu daha`:''):'Bugün dengeli geçti'}</small></span><span class="chev">${ico('chevron-right')}</span></summary>${coachPMBody(r)}</details>`}
-  if(!top&&!pm)return'';
-  return`<section class="card ck"><div class="mx-h"><span class="lab">Koç</span>${am||pmDone?`<button class="ck-ed" data-x="ckopen" data-i="${pmTime&&pmDone?'pm':'am'}">Cevapları düzenle</button>`:''}</div>${top}${pm}</section>`}
+  return`<section class="card ck"><div class="mx-h"><span class="lab">Koç</span><span>${am||pmDone?`<button class="ck-ed" data-x="ckopen" data-i="${pmTime&&pmDone?'pm':'am'}">Cevapları düzenle</button>`:''}</span></div>${top}${pm}<button class="ck-ask2" data-x="kocask">${ico('message-circle')}<span><b>Koça sor</b><small>Verilerini bilen koçunla konuş, fikir al, anlamadığını sor</small></span>${ico('chevron-right')}</button></section>`}
 function coachBody(a){return`<div class="ck-b">${a.good.length?`<p class="ck-good">${ico('check')}İyi giden: ${a.good.map(esc).join(', ')}</p>`:''}
   ${a.R.length?`<p class="lab" style="margin:12px 0 4px">Neden böyle hissediyorsun?</p>${a.R.map(r=>`<div class="ck-r s${r.sev}"><b>${esc(r.t)}</b><p>${r.ev}</p><p class="tip">→ ${esc(r.tip)}</p></div>`).join('')}`:'<p class="mut">Verilerinde dikkat çeken bir sapma yok.</p>'}
   <p class="lab" style="margin:12px 0 4px">Bugün için</p><ul class="ck-plan"><li>${esc(a.ant)}</li><li>Protein hedefini tuttur, 3–3,5 L su.</li><li>Bu gece 23:30'da ışıklar kapalı.</li></ul>
@@ -1891,7 +1891,60 @@ function coachSaglik(){const P=coachPatterns(),notes=[];for(let i=0;i<30;i++){co
   <details class="card fold" data-k="ck_log"${opn('ck_log')}><summary><b>Koç günlüğü</b><small>${notes.length?`son ${notes.length} gün · puanlar ve notların`:'henüz kayıt yok'}</small></summary>
    <div class="ck-log">${notes.map(([dt,c])=>`<div><span class="d">${esc(nice(dt))}</span><span class="p">${c.am?`Sabah <b>${sc(c.am)}</b>`:''}${c.pm?` · Akşam <b>${sc(c.pm)}</b>`:''}</span>${[c.am?.note,c.pm?.note].filter(Boolean).map(n=>`<p>${esc(n)}</p>`).join('')}</div>`).join('')}</div></details></div>`}
 
-const APP_VER='2026.12.20-13';
+/* ===== v14: Koç dosyası (Drive) ve Koça sor ===== */
+const KOC_PROJECT='';
+function kocDocText(){const now=new Date(),td=ymd(now),s=sett(),t=targets(td),L=[],f1x=v=>v==null?'–':String(Math.round(v*10)/10).replace('.',',');
+  const h2s=m=>m?`${Math.floor(m/60)}:${pad(Math.round(m%60))}`:'–';
+  L.push(`HERKÜL KOÇ DOSYASI`,`Güncellendi: ${td} ${now.toTimeString().slice(0,5)} (Türkiye saati). Bu dosya Herkül uygulaması açıldıkça otomatik yenilenir.`,'');
+  const lw=lastWeight(td),bodies=allDays().filter(d=>d.body&&(num(d.body.weight)||num(d.body.waist)||num(d.body.bf)));
+  L.push('== PROFİL ==',`Ad: ${s.name||'Cankat'} · Yaş: ${t.age} · Boy: ${num(s.height)||182} cm · Başlangıç kilosu: ${num(s.weight)||'–'} kg · Son tartı: ${lw||'–'} kg`,
+    `Hedefler (uygulamadan): antrenman günü ${t.kT} kcal, dinlenme günü ${t.kR} kcal, protein ${t.p} g, yağ ${t.f} g, su ${num(s.waterT)||3000} ml, uyku ${s.sleepT||8} saat, adım ${num(s.stepT)||10000}`,
+    `Program başlangıcı: ${s.progStart||'–'}`,'');
+  L.push('== HAFTALIK ANTRENMAN PROGRAMI ==');for(let i=1;i<=7;i++){const dw=i%7,p=s.program[dw]||{};L.push(`${DOWL[dw]}: ${(p.t||'Dinlenme').trim()}${p.ex?` → ${parseEx(p.ex).filter(e=>e.n).map(e=>e.n+(e.plan?` ${e.plan}`:'')).join('; ')}`:''}`)}L.push('');
+  L.push('== SON 14 GÜN (yeniden eskiye) ==');
+  for(let i=0;i<14;i++){const dt=addD(td,-i),d=day(dt),f=fd(dt)||{},x=tot(d),tg=targets(dt),P=bpDay(dt),sl=f.sleep,hb=base('hrv',dt),rb=base('rhr',dt),rc=recovery(dt),ck=d.ck||{};
+    const parts=[];
+    if(sl&&sl.asleep)parts.push(`uyku ${h2s(sl.asleep)} (derin ${h2s(sl.deep)}, REM ${h2s(sl.rem)}, ${sl.start||'?'}→${sl.end||'?'}, verim %${sl.eff??'–'})`);
+    if(f.hrv!=null)parts.push(`HRV ${Math.round(f.hrv)}${hb?` (30g ort ${Math.round(hb.m)})`:''}`);if(f.rhr!=null)parts.push(`dinlenik nabız ${f.rhr}${rb?` (ort ${Math.round(rb.m)})`:''}`);
+    if(rc)parts.push(`toparlanma %${rc.score}`);if(f.steps!=null)parts.push(`adım ${f.steps}`);if(f.kcal!=null)parts.push(`yakılan ${Math.round(f.kcal)} kcal`);
+    (f.ex||[]).forEach(e=>parts.push(`Fitbit aktivite: ${exName(e)}${e.min?` ${Math.round(e.min)} dk`:''}${e.hr?` ort. nabız ${e.hr}`:''}`));
+    if(x.kcal>0)parts.push(`yenen ${Math.round(x.kcal)} kcal, P ${Math.round(x.p)} g, K ${Math.round(x.c)} g, Y ${Math.round(x.f)} g (hedef ${P?P.target:tg.kcal} kcal / P ${P?180:tg.p} g)`);
+    const ek=MEALS.flatMap(([k])=>(d.meals?.[k]||[]).filter(i=>i.src==='ek').map(i=>i.n));if(ek.length)parts.push(`plan dışı: ${ek.join(', ')}`);
+    if(d.skip&&Object.keys(d.skip).length)parts.push(`plandaki öğünü yemedi: ${Object.keys(d.skip).join(', ')}`);
+    if(num(d.water))parts.push(`su ${(num(d.water)/1000).toFixed(1)} L`);if(num(d.alc))parts.push(`alkol ${num(d.alc)} kadeh`);
+    (d.workouts||[]).forEach(w=>{const ex=(w.ex||[]).map(e=>{const ws=workSets(e);return ws.length?`${e.n}: ${ws.map(z=>`${num(z.kg)}×${num(z.r)}`).join(', ')}`:''}).filter(Boolean);
+      parts.push(`ANTRENMAN ${w.title||w.type}${w.min?` ${w.min} dk`:''}${ex.length?` [${ex.join(' | ')}]`:''}${w.pain!==undefined&&w.pain!==''?` bel ağrısı ${w.pain}/10`:''}${w.note?` not: ${w.note}`:''}`)});
+    (d.mob||[]).forEach(m=>parts.push(`mobilite ${(ROUT.find(r=>r.id===m.r)||{}).n||m.r} ${m.min} dk`));
+    if(d.body&&(num(d.body.weight)||num(d.body.waist)))parts.push(`ölçüm: ${num(d.body.weight)?d.body.weight+' kg ':''}${num(d.body.waist)?'bel '+d.body.waist+' cm ':''}${num(d.body.bf)?'yağ %'+d.body.bf:''}`.trim());
+    const ckT=(c,Q)=>Q.filter(q=>c[q[0]]).map(q=>`${q[0]} ${c[q[0]]}/5`).join(', ')+(c.note?` · not: "${c.note}"`:'');
+    if(ck.am)parts.push(`SABAH KONTROLÜ (5=iyi): ${ckT(ck.am,CKQ.am)}`);if(ck.pm)parts.push(`AKŞAM KONTROLÜ (5=iyi): ${ckT(ck.pm,CKQ.pm)}`);
+    if(d.ci)parts.push(`haftalık check-in: ${d.ci.r||''} ${d.ci.note||''}`.trim());
+    L.push(`${dt} ${DOW[pd(dt).getDay()]}${isTrain(dt)?' (antrenman günü)':' (dinlenme günü)'}: ${parts.length?parts.join(' · '):'kayıt yok'}`)}
+  L.push('');
+  L.push('== SON 12 HAFTA ORTALAMALARI (eskiden yeniye) ==','hafta başı | uyku | HRV | nabız | adım | kcal | protein | gym | set | alkol günü | kilo');
+  const ws0=weekStart(td);for(let w=11;w>=0;w--){const st=addD(ws0,-7*w),A={sl:[],hrv:[],rhr:[],st:[],kc:[],p:[],wt:[]};let gym=0,sets=0,alc=0;
+    for(let i=0;i<7;i++){const dt=addD(st,i);if(dt>td)break;const d=day(dt),f=fd(dt)||{},x=tot(d);if(f.sleep?.asleep)A.sl.push(f.sleep.asleep);if(f.hrv!=null)A.hrv.push(f.hrv);if(f.rhr!=null)A.rhr.push(f.rhr);if(f.steps!=null)A.st.push(f.steps);
+      if(x.kcal>500){A.kc.push(x.kcal);A.p.push(x.p)}if(num(d.body?.weight))A.wt.push(num(d.body.weight));if(num(d.alc))alc++;(d.workouts||[]).forEach(z=>{if(z.type==='Gym')gym++;(z.ex||[]).forEach(e=>sets+=workSets(e).length)})}
+    const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;if(!A.sl.length&&!A.kc.length&&!gym)continue;
+    L.push(`${st} | ${h2s(av(A.sl))} | ${av(A.hrv)!=null?Math.round(av(A.hrv)):'–'} | ${av(A.rhr)!=null?Math.round(av(A.rhr)):'–'} | ${av(A.st)!=null?Math.round(av(A.st)):'–'} | ${av(A.kc)!=null?Math.round(av(A.kc)):'–'} | ${av(A.p)!=null?Math.round(av(A.p)):'–'} | ${gym} | ${sets} | ${alc} | ${A.wt.length?f1x(av(A.wt)):'–'}`)}
+  L.push('');
+  const pr={};allDays().forEach(d=>(d.workouts||[]).forEach(w=>(w.ex||[]).forEach(e=>workSets(e).forEach(z=>{const v=e1rm(num(z.kg),num(z.r));if(v&&(!pr[e.n]||v>pr[e.n].v))pr[e.n]={v,kg:num(z.kg),r:num(z.r),dt:d.date}}))));
+  L.push('== KİŞİSEL REKORLAR (tahmini 1 tekrar maks.) ==');const pk=Object.entries(pr).sort((a,b)=>b[1].v-a[1].v);L.push(pk.length?pk.map(([n,p])=>`${n}: ${p.kg} kg × ${p.r} (≈${Math.round(p.v)} kg, ${p.dt})`).join('\n'):'Henüz set kaydı yok (program 2. hafta Ocak\'ta başlıyor).');L.push('');
+  L.push('== VÜCUT ÖLÇÜMLERİ ==');L.push(bodies.length?bodies.slice(-20).map(d=>`${d.date}: ${num(d.body.weight)?d.body.weight+' kg':''}${num(d.body.waist)?' · bel '+d.body.waist+' cm':''}${num(d.body.bf)?' · yağ %'+d.body.bf:''}`).join('\n'):'Kayıt yok.');L.push('');
+  const old=[];for(let i=14;i<60;i++){const dt=addD(td,-i),c=day(dt).ck;if(c&&(c.am?.note||c.pm?.note))old.push(`${dt}: ${[c.am?.note,c.pm?.note].filter(Boolean).join(' / ')}`)}
+  if(old.length){L.push('== DAHA ESKİ GÜNLÜK NOTLARI ==',...old,'')}
+  const P=coachPatterns();if(P.out.length){L.push('== UYGULAMANIN BULDUĞU DESENLER ==',...P.out.map(p=>`${p.t}: ${p.txt}`),'')}
+  return L.join('\n').slice(0,180000)}
+let KOC_LAST=0,KOC_HASH='';
+async function kocSync(force){try{if(!KEY||!Object.keys(S.data||{}).length)return;const txt=kocDocText(),h=txt.replace(/^Güncellendi:.*$/m,'');
+    if(!force&&(h===KOC_HASH||Date.now()-KOC_LAST<15*60*1000))return;const j=await api('kocdoc',{text:txt});KOC_LAST=Date.now();KOC_HASH=h;if(j.id){try{localStorage.setItem('herkul_kocdoc',j.id)}catch(e){}}}catch(e){}}
+setTimeout(()=>kocSync(),8000);setInterval(()=>kocSync(),10*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>kocSync(),3000)});
+async function kocAsk(){const url=KOC_PROJECT;let copied=false;try{await kocSync(true)}catch(e){}
+  if(!url){try{await navigator.clipboard.writeText(kocDocText());copied=true}catch(e){}toast(copied?'<b>Verilerin kopyalandı</b><span>Claude\'a yapıştırıp sorunu yaz. </span>':'<b>Koç bağlantısı yok</b><span>Ayarlar › Koç bağlantısı</span>');if(copied)setTimeout(()=>location.href='https://claude.ai/new',600);return}
+  location.href=url}
+
+document.addEventListener('click',e=>{if(e.target.closest('[data-x="kocask"]'))kocAsk()});
+const APP_VER='2026.12.20-14';
 if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;if(!Object.keys(dirty).length)location.reload()})}
 /* yeni sürüm kontrolü: uygulama öne gelince sunucudaki sürüm farklıysa yenile */
 async function verCheck(){try{const t=await fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER&&!Object.keys(dirty).length){let k='';try{k=sessionStorage.getItem('herkul_rl')}catch(e){}if(k!==m[1]){try{sessionStorage.setItem('herkul_rl',m[1])}catch(e){}location.reload()}}}catch(e){}}
@@ -2323,5 +2376,9 @@ details.mobacc[open]>summary.mcov>img{transform:scale(1.04)}
 #cko textarea{width:100%;min-height:84px;background:var(--card);border:1.5px solid #27272A;border-radius:12px;color:var(--ink);padding:12px;font:inherit;font-size:15px}
 #cko .pri[disabled]{opacity:.45}
 .ck-log>div{border-top:1px solid #1F1F23;padding:10px 0}.ck-log>div:first-child{border-top:0}.ck-log .d{font-weight:600;margin-right:10px}.ck-log .p{color:var(--mut);font-size:13px}.ck-log p{margin:4px 0 0;font-size:14px;color:#D4D4D8}
+</style><style id="v14">
+.ck-ask2{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:12px 14px;background:var(--card2);border:0;border-radius:14px;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.ck-ask2>svg{flex:none;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}.ck-ask2>svg:last-child{width:18px;height:18px;color:#71717A}
+.ck-ask2 span{flex:1;display:flex;flex-direction:column;gap:2px}.ck-ask2 b{font-size:15px}.ck-ask2 small{color:var(--mut);font-size:12.5px}
 </style></body>
 </html>
