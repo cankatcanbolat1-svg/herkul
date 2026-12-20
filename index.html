@@ -829,7 +829,7 @@ function vBeslenme(){
     <p class="mut" style="margin:14px 0 0">${esc(DOWL[pd(S.date).getDay()])} · ${d.tr?'antrenman günü':'dinlenme / tenis günü'} · plan ${d.kcal} kcal${pre?` · plan ${esc(nice(P.start))} tarihinde başlıyor, bu o güne denk gelen günün önizlemesi`:''}</p>
     <button class="ghost2 full" style="margin-top:12px" data-a="bpall">Tüm günü günlüğe ekle</button></section></div>
   <div class="wrap main grid">
-  ${(()=>{const dd=day(S.date);let nk=null;for(const m of d.meals)if(!bpLogged(dd,m)){nk=m.k;break}const dn=d.meals.filter(m=>bpLogged(dd,m)).length;
+  ${(()=>{const dd=day(S.date);const sk=dd.skip||{};let nk=null;if(S.date===ymd(new Date()))for(const m of d.meals)if(!bpLogged(dd,m)&&!sk[m.k]){nk=m.k;break}const dn=d.meals.filter(m=>bpLogged(dd,m)||sk[m.k]).length;
     const body=m=>`<div class="mmac"><b>${m.kcal} kcal</b><span class="cp">P ${m.p} g</span><span class="cc">K ${m.c} g</span><span class="cf">Y ${m.f} g</span><span class="tl">${tl(m.tl)}</span></div>
       <div class="mlist">${m.items.map(i=>`<div><span>${esc(i.n)}</span><span>${esc(i.lab)} · ${i.kcal} kcal</span></div>`).join('')}</div>
       <details class="bp"><summary>Nasıl hazırlanır${m.sure?` · ${esc(m.sure)}`:''}</summary>
@@ -838,8 +838,9 @@ function vBeslenme(){
       ${/^https:\/\/(www\.)?youtube\.com\//.test(m.video||'')?`<p style="margin:6px 0 0"><a href="${esc(m.video)}" target="_blank" rel="noopener" style="color:var(--ink);font-weight:600">▶ Örnek video: ${esc(m.vt)}</a><br><span class="mut" style="font-size:12px">Videodaki tarifin yağ, peynir ve porsiyon miktarları farklı olabilir; tekniğe bak, gramajları buradan al.</span></p>`:''}
       </details>`;
     return`<div class="sec-t2"><h3>Öğünler</h3><span>${dn} / ${d.meals.length} tamamlandı</span></div>`+d.meals.map(m=>{const on=bpLogged(dd,m);
-      if(m.k===nk)return`<article class="card meal nx"><div class="mx-img">${fimg(m.rid)}</div><div class="mx-h"><span class="lab">Sıradaki · ${esc(m.time)}</span><span class="mut">${esc(m.lbl)}</span></div><h3>${esc(m.name)}</h3>${body(m)}<div class="mx-b"><button class="pri" data-a="bpdone" data-m="${esc(m.k)}">Yedim</button></div></article>`;
-      return`<details class="meal${on?' done':''}"><summary><span class="mck">${on?ico('check'):''}</span><span class="mth2">${fimg(m.rid)}</span><span class="mt"><small>${esc(m.time)} · ${esc(m.lbl)}</small><b>${esc(m.name)}</b></span><span class="mk">${m.kcal} kcal</span></summary><div class="mbody">${body(m)}<div class="mx-b"><button class="${on?'ghost2':'pri'}" data-a="bpdone" data-m="${esc(m.k)}">${on?'Yemedim olarak işaretle':'Yedim'}</button></div></div></details>`}).join('')})()}
+      const off=!on&&sk[m.k],nx=m.k===nk;
+      return`<details class="meal${on?' done':''}${off?' skip':''}${nx?' nx2':''}" data-k="ml_${esc(m.k)}"${opn('ml_'+m.k)}><summary><span class="mck">${on?ico('check'):off?'–':''}</span><span class="mth2">${fimg(m.rid)}</span><span class="mt"><small>${nx?'<em>Sıradaki</em> · ':''}${esc(m.time)} · ${esc(m.lbl)}${off?' · farklı yedin':''}</small><b>${esc(m.name)}</b></span><span class="mk">${m.kcal} kcal</span></summary>
+        <div class="mbody"><div class="mx-img">${fimg(m.rid)}</div>${body(m)}<div class="mx-b">${on?`<button class="ghost2" data-a="bpdone" data-m="${esc(m.k)}">Yemedim olarak işaretle</button>`:off?`<button class="ghost2" data-x="mskip" data-i="${esc(m.k)}">Geri al</button>`:`<button class="pri" data-a="bpdone" data-m="${esc(m.k)}">Yedim</button><button class="ghost2" data-x="mskip" data-i="${esc(m.k)}">Farklı bir şey yedim</button>`}</div></div></details>`}).join('')})()}
   ${extrasCard(S.date)}
   </div>`;
 }
@@ -1513,9 +1514,9 @@ const MOVES={
  squat:{n:'Vücut ağırlığıyla squat',img:'mob/bodyweight-squat',a:'Bacak',t:40,s:1,how:['Ayaklar omuz genişliğinde, göğüs dik.','Kalçayı geri ve aşağı gönder, dizler ayak yönünde.','Kontrollü 10–12 tekrar.']}
 };
 const ROUT=[
- {id:'gunluk',n:'Günlük mobilite',when:'Akşam, yatmadan önce',m:['cat','hip','wgs','book','fig4','ham','calf','chest','bridge','bird','side','curl']},
- {id:'sabah',n:'Sabah açılışı',when:'Uyanınca',m:['cat','hip','wgs','calf','chest']},
- {id:'once',n:'Antrenman öncesi',when:'Salonda, ısınma olarak',m:['cat','bird','hipc','arm','wgs','bridge','squat']}
+ {id:'gunluk',n:'Akşam · yatmadan önce',when:'Günün ana esneme rutini',m:['cat','hip','wgs','book','fig4','ham','calf','chest','bridge','bird','side','curl']},
+ {id:'sabah',n:'Sabah açılışı',when:'Uyanınca, güne başlarken',m:['cat','hip','wgs','calf','chest']},
+ {id:'once',n:'Antrenman öncesi',when:'Salonda, ağırlıktan önce ısınma',m:['cat','bird','hipc','arm','wgs','bridge','squat']}
 ];
 const mPath=i=>i.startsWith('mob/')?i.slice(4):'img/'+i;
 const rSec=r=>r.m.reduce((a,k)=>a+MOVES[k].t*MOVES[k].s+6*MOVES[k].s,0);
@@ -1524,17 +1525,21 @@ const mobImg=(k,cls)=>{const m=MOVES[k];return m.img?`<img src="${mPath(m.img)}-
 const mobDone=date=>(day(date).mob||[]);
 function mobStreak(){let n=0,dt=ymd(new Date());if(!mobDone(dt).length)dt=addD(dt,-1);while(mobDone(dt).length&&n<999){n++;dt=addD(dt,-1)}return n}
 function aseg(){const s=S.asub||'ant';return`<div class="wrap"><div class="seg" role="tablist" aria-label="Antrenman bölümü"><button role="tab" aria-selected="${s==='ant'}" class="${s==='ant'?'on':''}" data-x="asub" data-i="ant">Antrenman</button><button role="tab" aria-selected="${s==='mob'}" class="${s==='mob'?'on':''}" data-x="asub" data-i="mob">Mobilite</button></div></div>`}
-function vMobilite(){const td=ymd(new Date()),st=weekStart(td),sel=ROUT.find(r=>r.id===S.mobSel)||ROUT[0],dn=mobDone(td),strk=mobStreak();
+function vMobilite(){const td=ymd(new Date()),st=weekStart(td),dn=mobDone(td),strk=mobStreak();
   const wk=Array.from({length:7},(_,i)=>{const dt=addD(st,i);return{dt,on:mobDone(dt).length>0}});
+  const order=['sabah','once','gunluk'].map(id=>ROUT.find(r=>r.id===id)).filter(Boolean);
+  const mv=(k,i)=>{const m=MOVES[k];return`<details class="mobi2" data-k="mv_${k}"${opn('mv_'+k)}><summary><span class="mth">${mobImg(k)}</span><span class="t"><b>${i+1}. ${esc(m.n)}</b><small>${esc(m.a)} · ${m.t} sn${m.s>1?' × 2 taraf':''}</small></span><span class="chev">${ico('chevron-right')}</span></summary>
+    <div class="mobhow"><ol>${m.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${m.tip?`<p class="mp-tip">${esc(m.tip)}</p>`:''}</div></details>`};
   return`<div class="wrap top">
    <section class="card mobh"><div class="mx-h"><span class="lab">Bu hafta</span><span class="mut">${strk?strk+' gün seri':'seri başlat'}</span></div>
      <div class="mobw">${wk.map(x=>`<div class="${x.on?'on':''}${x.dt===td?' td':''}"><i>${x.on?ico('check'):''}</i><small>${DOW[pd(x.dt).getDay()]}</small></div>`).join('')}</div>
-     ${dn.length?`<p class="mobok">${ico('check')}Bugün tamamlandı · ${dn.map(x=>esc((ROUT.find(r=>r.id===x.r)||{}).n||'')+' '+x.min+' dk').join(', ')}</p>`:'<p class="mut" style="margin:10px 0 0">Günde 10–13 dakika yeterli; düzenli yapmak süreden daha önemli.</p>'}</section>
-   <div class="mobr">${ROUT.map(r=>`<button class="card mobc${r.id===sel.id?' on':''}" data-x="msel" data-i="${r.id}" aria-pressed="${r.id===sel.id}"><div class="mobt">${r.m.filter(k=>MOVES[k].img).slice(0,3).map(k=>mobImg(k)).join('')}</div><span class="t"><b>${esc(r.n)}</b><small>${esc(r.when)}</small></span><span class="d">${rMin(r)} dk · ${r.m.length} hareket</span></button>`).join('')}</div>
-   <section class="card"><div class="mx-h"><h2>${esc(sel.n)}</h2><span class="mut">${rMin(sel)} dk</span></div>
-     <div class="mobl">${sel.m.map((k,i)=>{const m=MOVES[k];return`<div class="mobi"><span class="mth">${mobImg(k)}</span><span class="t"><b>${i+1}. ${esc(m.n)}</b><small>${esc(m.a)} · ${m.t} sn${m.s>1?' × 2 taraf':''}</small></span></div>`}).join('')}</div>
-     <button class="pri full cta" data-x="mobgo" data-i="${sel.id}">${ico('player-play')}Başla</button></section>
-   <div class="note">Esnemede ağrı değil, hafif gerilme hisset. Belin hassas olduğu için rutinde ayakta öne katlanma ve belden yuvarlanma yok; gövdeyi koruyan hareketler var. Bir hareket ağrıyı artırırsa atla ve bana söyle, yerine başkasını koyalım. Araştırmalar bir kas için seansta ~3 dakikanın üstünün ek fayda getirmediğini gösteriyor; bu yüzden rutinler kısa tutuldu.</div>
+     ${dn.length?`<p class="mobok">${ico('check')}Bugün tamamlandı · ${dn.map(x=>esc((ROUT.find(r=>r.id===x.r)||{}).n||'')+' '+x.min+' dk').join(', ')}</p>`:''}</section>
+   ${order.map(r=>{const ok=dn.some(x=>x.r===r.id);return`<details class="card mobacc" data-k="mr_${r.id}"${opn('mr_'+r.id)}><summary><span class="mobt1">${mobImg(r.m.find(k=>MOVES[k].img)||r.m[0])}</span><span class="t"><b>${esc(r.n)}</b><small>${esc(r.when)}</small><small class="d">${rMin(r)} dk · ${r.m.length} hareket${ok?' · <span class="okt">bugün yapıldı</span>':''}</small></span><span class="chev">${ico('chevron-right')}</span></summary>
+     <div class="mobacc-b"><button class="pri full cta" data-x="mobgo" data-i="${r.id}">${ico('player-play')}Başla · ${rMin(r)} dk</button>
+     <p class="mut" style="font-size:13px;margin:12px 0 6px">Hareketin nasıl yapıldığını görmek için üstüne dokun. Başla dersen süre tutulur, her hareketin anlatımı ekranda görünür.</p>
+     <div class="mobl2">${r.m.map(mv).join('')}</div></div></details>`}).join('')}
+   <details class="card fold" data-k="mobnote"${opn('mobnote')}><summary><b>Dikkat edilecekler</b><small>Bel güvenliği ve süre</small></summary>
+   <p style="margin:10px 0 0;line-height:1.55">Esnemede ağrı değil, hafif gerilme hisset. Belin hassas olduğu için rutinde ayakta öne katlanma ve belden yuvarlanma yok; gövdeyi koruyan hareketler var. Bir hareket ağrıyı artırırsa atla ve bana söyle, yerine başkasını koyalım. Araştırmalar bir kas için seansta ~3 dakikanın üstünün ek fayda getirmediğini gösteriyor; bu yüzden rutinler kısa tutuldu. Günde 10–13 dakika yeterli; düzenli yapmak süreden daha önemli.</p></details>
   </div>`}
 let MP=null,ACX=null;
 function beep(f,d){try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();const o=ACX.createOscillator(),g=ACX.createGain();o.frequency.value=f||880;g.gain.value=.15;o.connect(g);g.connect(ACX.destination);o.start();o.stop(ACX.currentTime+(d||.15))}catch(e){}try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
@@ -1662,15 +1667,15 @@ function vTumOgun(){const P=S.bp;if(!P)return`<div class="wrap main"><div class=
   const st=weekStart(S.date),wk={};for(let i=0;i<7;i++){const dt=addD(st,i),d=bpDay(dt);(d?d.meals:[]).forEach(m=>{(wk[m.rid]=wk[m.rid]||[]).push(DOW[pd(dt).getDay()])})}
   const grp=[['kahvalti','Kahvaltı'],['ogle','Öğle'],['ara','Ara öğün'],['aksam','Akşam']];
   const card=(rid,o)=>{const m=o.tr||o.rest,alt=o.tr&&o.rest&&o.rest.kcal!==o.tr.kcal?o.rest:null,w=wk[rid]||[];
-    return`<details class="card tocard"><summary><span class="to-ph">${fimg(rid)}</span><span class="to-t"><b>${esc(m.name)}</b><small>${m.kcal} kcal · P ${m.p} g${alt?` · dinlenme günü ${alt.kcal} kcal`:''}</small><span class="to-w">${w.length?`Bu hafta: ${w.map(esc).join(', ')}`:'Bu hafta yok'} · 4 haftada ${o.n} kez</span></span></summary>
+    return`<details class="card tocard" data-k="to_${rid}"${opn('to_'+rid)}><summary><span class="to-ph">${fimg(rid)}</span><span class="to-t"><b>${esc(m.name)}</b><small>${m.kcal} kcal · P ${m.p} g${alt?` · dinlenme günü ${alt.kcal} kcal`:''}</small><span class="to-w">${w.length?`Bu hafta: ${w.map(esc).join(', ')}`:'Bu hafta yok'} · 4 haftada ${o.n} kez</span></span></summary>
       <div class="to-b">${alt?'<p class="lab" style="margin:4px 0 8px">Antrenman günü gramajları</p>':''}${mBody(m)}${alt?`<details class="bp"><summary>Dinlenme günü gramajları</summary><div class="mlist">${alt.items.map(i=>`<div><span>${esc(i.n)}</span><span>${esc(i.lab)} · ${i.kcal} kcal</span></div>`).join('')}</div></details>`:''}</div></details>`};
   return`<div class="wrap main grid">
-  <div class="card"><h2>Hazırlık düzeni</h2><ul>
+  <details class="card fold" data-k="hazirlik"${opn('hazirlik')}><summary><b>Hazırlık düzeni</b><small>Ne zaman ne pişirilir</small></summary><ul>
     <li><b>Pazar akşamı (~1,5 saat):</b> Pazartesi–Çarşamba öğle kutularını hazırla. Tavuğu toplu pişir, bulgur, pirinç ya da makarnayı haşla, nohudu bir gece önceden ıslat.</li>
     <li><b>Çarşamba akşamı (~1 saat):</b> Perşembe–Cuma kutuları. Pişmiş yemek buzdolabında 3–4 gün güvenle durur.</li>
     <li><b>Akşam yemekleri</b> antrenmandan dönünce taze yapılır (15–30 dk), ya da öğle için pişirdiğin tavuktan fazladan ayrılır.</li>
     <li><b>Kreatin:</b> her gün 5 g, herhangi bir öğünle. <b>Whey:</b> her gün 1 ölçek, antrenman öncesi öğünde.</li>
-    <li>Günde 3–3,5 L su. Kahve: sade, öğleden önce.</li></ul></div>
+    <li>Günde 3–3,5 L su. Kahve: sade, öğleden önce.</li></ul></details>
   ${grp.map(([k,l])=>{const L=Object.entries(by).filter(([,o])=>o.k===k);return L.length?`<div class="sec-t2"><h3>${l}</h3><span>${L.length} yemek</span></div>${L.map(([r,o])=>card(r,o)).join('')}`:''}).join('')}
   <p class="mut" style="font-size:13px">"Bu hafta" satırı, seçili tarihin haftasına göre yazılır. Gramajlar 4 haftalık plandandır; tuz ve baharat serbest.</p></div>`}
 
@@ -1749,7 +1754,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.ci!==undefined){const c=AS.cart[+t.dataset.ci];if(!c)return;c.g=t.value;
   const T=AS.cart.map(cCalc),s=document.querySelector('.cart-s b');if(s)s.textContent=`${AS.cart.length} kalem · ${r0(T.reduce((a,x)=>a+x.kcal,0))} kcal`}});
 
-const APP_VER='2026.12.20-9';
+const OPEN={};const opn=k=>OPEN[k]?' open':'';
+document.addEventListener('toggle',e=>{const t=e.target;if(t.tagName==='DETAILS'&&t.dataset.k)OPEN[t.dataset.k]=t.open},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-x="mskip"]');if(!b)return;const k=b.dataset.i,was=!!(day(S.date).skip||{})[k];
+  OPEN['ml_'+k]=false;upd(S.date,d=>{d.skip=Object.assign({},d.skip||{});if(was)delete d.skip[k];else d.skip[k]=1});
+  if(!was){addOpen(k);toast('<b>Öğün atlandı</b><span>Yediğini ekle, kalorisi günün toplamına işlensin</span>')}});
+const APP_VER='2026.12.20-10';
 if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;if(!Object.keys(dirty).length)location.reload()})}
 /* yeni sürüm kontrolü: uygulama öne gelince sunucudaki sürüm farklıysa yenile */
 async function verCheck(){try{const t=await fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER&&!Object.keys(dirty).length){let k='';try{k=sessionStorage.getItem('herkul_rl')}catch(e){}if(k!==m[1]){try{sessionStorage.setItem('herkul_rl',m[1])}catch(e){}location.reload()}}}catch(e){}}
@@ -2116,5 +2126,34 @@ nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}
 .wrap.top>.wkbtns::-webkit-scrollbar{display:none}
 .wrap.top>.wkbtns button{flex:0 0 auto;white-space:nowrap;width:auto!important}
 </style>
-</body>
+<style id="v10">
+details.meal.nx2{box-shadow:inset 0 0 0 1.5px #3F3F46}
+details.meal .mt em{font-style:normal;color:var(--acc);font-weight:700}
+details.meal.skip .mt b{color:#A1A1AA}details.meal.skip .mth2{opacity:.5}details.meal.skip .mck{color:#A1A1AA;font-weight:700}
+details.meal .mbody .mx-img{margin:0 0 12px;border-radius:14px;overflow:hidden;height:170px;background:var(--card2)}
+details.meal .mbody .mx-img img{width:100%;height:100%;object-fit:cover}details.meal .mbody .mx-img img:not(.ph){width:60px;height:60px;object-fit:contain;margin:55px auto;display:block;opacity:.6}
+details.meal .mx-b{display:flex;gap:8px;flex-wrap:wrap}details.meal .mx-b button{flex:1 1 140px}
+details.fold>summary,details.mobacc>summary{list-style:none;cursor:pointer}
+details.fold>summary::-webkit-details-marker,details.mobacc>summary::-webkit-details-marker,details.mobi2>summary::-webkit-details-marker{display:none}
+details.fold>summary{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;position:relative;padding-right:30px}
+details.fold>summary b{font-size:17px}details.fold>summary small{color:var(--mut);font-size:13px;font-weight:500}
+details.fold>summary::after{content:"";position:absolute;right:4px;top:50%;width:9px;height:9px;border-right:2px solid #71717A;border-bottom:2px solid #71717A;transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+details.fold[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.mobacc{padding:0!important;overflow:hidden}
+.mobacc>summary{display:flex;align-items:center;gap:14px;padding:12px 14px}
+.mobt1{flex:0 0 64px;height:64px;border-radius:12px;overflow:hidden;background:var(--card2);display:grid;place-items:center}
+.mobt1 img{width:100%;height:100%;object-fit:cover}.mobt1 .mob-ph{font-size:11px;text-align:center;padding:4px}
+.mobacc .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.mobacc .t b{font-size:17px}.mobacc .t small{color:var(--mut);font-size:13px}
+.mobacc .t small.d{color:#D4D4D8}.okt{color:#4ADE80}
+.chev{flex:none;color:#71717A;transition:transform .2s;display:grid}.chev svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+details[open]>summary .chev{transform:rotate(90deg)}
+.mobacc-b{padding:4px 14px 14px;border-top:1px solid #1F1F23}.mobacc-b .cta{margin-top:12px}
+.mobl2{display:flex;flex-direction:column}
+.mobi2{border-bottom:1px solid #1F1F23}.mobi2:last-child{border-bottom:0}
+.mobi2>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 0;cursor:pointer}
+.mobi2 .mth{flex:0 0 52px;height:52px;border-radius:10px;overflow:hidden;background:var(--card2);display:grid;place-items:center}
+.mobi2 .mth img{width:100%;height:100%;object-fit:cover}.mobi2 .mth .mob-ph{font-size:10px;text-align:center;padding:2px}
+.mobi2 .t{flex:1;min-width:0;display:flex;flex-direction:column}.mobi2 .t b{font-size:15px;font-weight:600}.mobi2 .t small{color:var(--mut);font-size:12.5px}
+.mobhow{padding:0 0 12px 64px}.mobhow ol{margin:0;padding-left:18px;font-size:14px;line-height:1.55}.mobhow .mp-tip{margin:8px 0 0;font-size:13px}
+</style></body>
 </html>
