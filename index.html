@@ -498,8 +498,8 @@ function schedule(ms){clearTimeout(flushT);flushT=setTimeout(flush,ms)}
 async function flush(){
   if(!KEY||flushing)return;const keys=Object.keys(dirty);if(!keys.length)return;
   if(!navigator.onLine){setStore('Çevrimdışı · kayıtlar cihazda bekliyor');return}
-  flushing=true;const snap={...dirty},docs={},base={};keys.forEach(k=>{docs[k]=S.data[k]===undefined?null:S.data[k];if(k in BASE)base[k]=BASE[k]});
-  try{const j=await api('set',{docs,base});let chg=false;for(const k of keys){const m=j.merged&&j.merged[k];BASE[k]=m||docs[k];if(dirty[k]===snap[k]){delete dirty[k];if(m){S.data[k]=m;chg=true}}}baseSave();cacheLocal();setStore('Bulutta senkron · telefon + bilgisayar');if(chg)render()}
+  flushing=true;const snap={...dirty},docs={},base={};keys.forEach(k=>{docs[k]=S.data[k]===undefined?null:JSON.parse(JSON.stringify(S.data[k]));if(k in BASE)base[k]=BASE[k]});
+  try{const j=await api('set',{docs,base});let chg=false;for(const k of keys){const m=j.merged&&j.merged[k];BASE[k]=JSON.parse(JSON.stringify(m||docs[k]));if(dirty[k]===snap[k]){delete dirty[k];if(m){S.data[k]=m;chg=true}}}baseSave();cacheLocal();setStore('Bulutta senkron · telefon + bilgisayar');if(chg)render()}
   catch(e){if(e.code==='anahtar'){badKey();flushing=false;return}setStore('Kaydedilemedi, tekrar denenecek');schedule(15000)}
   flushing=false;if(Object.keys(dirty).length)schedule(600);
 }
@@ -514,7 +514,7 @@ async function initDb(){
     const j=await api('load',{fit:true});lastLoad=Date.now();
     const remote={};for(const k in j.data)if(k[0]!=='_')remote[k]=j.data[k];
     for(const k in dirty)if(S.data[k]!==undefined)remote[k]=S.data[k];// henüz gönderilmemiş yerel değişiklikler korunur
-    BASE={};for(const k in j.data)if(k[0]!=='_')BASE[k]=j.data[k];baseSave();
+    BASE={};for(const k in j.data)if(k[0]!=='_')BASE[k]=JSON.parse(JSON.stringify(j.data[k]));baseSave();
     S.data=remote;cacheLocal();S.mode='db';
     if(j.fit)useFit(j.fit,'drive');
     setStore('Bulutta senkron · telefon + bilgisayar');render();flush();
@@ -1980,18 +1980,18 @@ function kocRender(scroll){const o=$('#koc');if(!o)return;const k=kocData(),I=KO
    ${k.msgs.slice(-60).map(m=>`<div class="kc-m ${m.r}${m.rep?' rep':''}">${m.rep?'<span class="kc-tag">Haftalık rapor</span>':''}${m.r==='a'?kocMd(m.t):`<p>${esc(m.t)}</p>`}${m.r==='a'&&(m.deep||m.y)?`<small class="kc-mod">${m.deep?'Derin analiz':''}${m.y?' · yedek model':''}</small>`:''}${m.mem?`<small class="kc-note">${ico('notes')}Not aldı: ${esc(m.mem)}</small>`:''}</div>`).join('')}
    ${KOCS.busy?'<div class="kc-m a"><span class="kc-dots"><i></i><i></i><i></i></span></div>':''}
    ${KOCS.err?`<div class="kc-err">${esc(KOCS.err)}</div>`:''}</div>
-  <div class="kc-b">${!k.msgs.length||!KOCS.busy?`<div class="kc-q">${KOCQ.map(([l],i)=>`<button data-x="kocq" data-i="${i}">${esc(l)}</button>`).join('')}</div>`:''}
+  <div class="kc-b">${!KOCS.busy?`<div class="kc-q">${KOCQ.map(([l],i)=>`<button data-x="kocq" data-i="${i}">${esc(l)}</button>`).join('')}</div>`:''}
    <div class="kc-in"><button class="kc-deep${KOCS.deep?' on':''}" data-x="kocdeep" aria-pressed="${KOCS.deep}" title="Derin analiz: daha güçlü model">${ico('brain')}</button>
     <textarea id="kocin" rows="1" placeholder="${KOCS.deep?'Derin analiz: zor sorunu yaz…':'Koça yaz…'}" aria-label="Mesaj">${esc(draft)}</textarea>
     <button class="pri kc-send" data-x="kocsend" ${KOCS.busy?'disabled':''} aria-label="Gönder">${ico('send')}</button></div>
    ${KOCS.deep?'<small class="kc-dh">Derin analiz açık: bu mesaj Sonnet ile cevaplanır (~0,02 $).</small>':''}</div></div>`;
   const l=$('#kocl');if(l&&(scroll!==false))l.scrollTop=l.scrollHeight;const ta=$('#kocin');if(ta){ta.style.height='auto';ta.style.height=Math.min(140,ta.scrollHeight)+'px'}}
-const KOCERR={anahtar:'Koç henüz bağlı değil: Claude anahtarı betiğe eklenmemiş ya da geçersiz.',kredi:'Claude kredisi bitti. Console\'dan kredi yüklemen gerekiyor.',yogun:'Servis şu an yoğun, birazdan tekrar dene.',hata:'Koça ulaşılamadı, tekrar dene.',istek:'Mesaj gönderilemedi.'};
+const KOCERR={anahtar:'Koç henüz bağlı değil: Claude anahtarı betiğe eklenmemiş ya da geçersiz.',kredi:'Claude kredisi bitti. Console\'dan kredi yüklemen gerekiyor.',yogun:'Servis şu an yoğun, birazdan tekrar dene.',hata:'Koça ulaşılamadı, tekrar dene.',istek:'Mesaj gönderilemedi.',bos:'Koç boş cevap verdi, tekrar dene.',red:'Koç bu soruyu cevaplamadı; farklı sorup tekrar dene.'};
 async function kocSend(text,opt){text=(text||'').trim();if(!text||KOCS.busy)return;opt=opt||{};const k=kocData(),deep=!!(opt.deep??KOCS.deep);
   if(!opt.hidden)k.msgs.push({r:'u',t:text.slice(0,4000),at:Date.now()});KOCS.busy=true;KOCS.err='';KOCS.draft='';kocPut(Object.assign({},k));kocRender();
   try{const hist=kocData().msgs.filter(m=>!m.rep).slice(-12).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}));if(opt.hidden)hist.push({role:'user',content:text});
     while(hist.length&&hist[0].role!=='user')hist.shift();
-    const j=await api('koc',{sys:kocSys(),msgs:hist,deep});let t=String(j.text||'').trim(),mem=null;
+    const j=await api('koc',{sys:kocSys(),msgs:hist,deep});let t=String(j.text||'').trim(),mem=null;if(!t){const e=new Error('bos');e.code='bos';throw e}
     const mm=t.match(/\[\[HAFIZA:\s*([^\]]+)\]\]/);if(mm){mem=mm[1].trim().slice(0,200);t=t.replace(mm[0],'').trim()}
     const k2=kocData();k2.msgs.push({r:'a',t,at:Date.now(),deep:deep||undefined,y:j.yedek||undefined,mem:mem||undefined,rep:opt.rep||undefined});
     if(mem&&!(k2.mem||[]).some(x=>x.t===mem))k2.mem=(k2.mem||[]).concat([{t:mem,d:ymd(new Date())}]).slice(-40);if(opt.rep){k2.rep=Object.assign({},k2.rep,{[opt.rep]:1})}
@@ -2011,7 +2011,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='kocin'&&e.key==='Enter'&&!e.shiftKey&&!/iPhone|iPad|Android/.test(navigator.userAgent)){e.preventDefault();kocSend(e.target.value)}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='kocin'){const t=e.target;t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px'}});
 
-const APP_VER='2026.12.20-16';
+const APP_VER='2026.12.20-17';
 if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;if(!Object.keys(dirty).length)location.reload()})}
 /* yeni sürüm kontrolü: uygulama öne gelince sunucudaki sürüm farklıysa yenile */
 async function verCheck(){try{const t=await fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER&&!Object.keys(dirty).length){let k='';try{k=sessionStorage.getItem('herkul_rl')}catch(e){}if(k!==m[1]){try{sessionStorage.setItem('herkul_rl',m[1])}catch(e){}location.reload()}}}catch(e){}}
