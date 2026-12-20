@@ -62,7 +62,7 @@ nav a{display:grid;place-items:center;min-height:60px;text-decoration:none;color
 nav a.on{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
 @media(min-width:900px){body{padding-bottom:0}nav{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line)}nav a{min-height:52px;font-size:15px}nav a.on{box-shadow:inset 0 -3px 0 var(--acc)}}
 </style>
-<header><div class="wrap"><h1><img class="hlogo" src="icons/icon-192.png" alt=""><b>HER</b>KÜL</h1><div class="hbtns"><span id="store">Yükleniyor…</span><a href="#ayarlar" id="gear" class="gear" aria-label="Ayarlar ve plan"></a></div></div></header>
+<header><div class="wrap"><h1 id="ttl">Herkül</h1><div class="hbtns"><button class="tdy" data-a="today" id="tdy" hidden>Bugün</button><label class="dchip" id="dchip" hidden><span id="dlab"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><input type="date" id="dpick" aria-label="Tarih seç"></label><a href="#ayarlar" id="gear" class="gear" aria-label="Ayarlar ve plan"></a></div><span id="store" class="vh" aria-live="polite">Yükleniyor…</span></div></header>
 <div id="splash" aria-hidden="true"><div class="spin"><img src="icons/icon-192.png" alt=""><div class="spt"><b>HER</b>KÜL</div><div class="sps">Disiplin · Güç · Toparlanma</div></div></div>
 <div id="banner"></div><div id="rest" hidden role="timer" aria-live="polite"></div><nav id="nav"></nav>
 <style>
@@ -800,8 +800,14 @@ function bodyMap(pr,se,cls){const one=(side,h)=>`<svg viewBox="0 0 100 ${h}" ari
 const exMeta=n=>{const k=String(n||'').trim().toLowerCase();for(const x in EXM)if(x.toLowerCase()===k)return EXM[x];return null};
 const FICO={menemen:'shallow-pan-of-food',omlet:'cooking',pankek:'pancakes',frtost:'bread',yulafkase:'bowl-with-spoon',kisir:'green-salad',nohut:'falafel',tmakarna:'takeout-box',durum:'burrito',butbulgur:'bento-box',ton:'canned-food',aekmek:'glass-of-milk',ayulaf:'bubble-tea',abal:'banana',sote:'poultry-leg',firinbut:'potato',kiyma:'spaghetti',kofte:'cut-of-meat',balik:'fish',nohutyemek:'pot-of-food',mercimek:'steaming-bowl'};
 const fimg=rid=>`<img src="img/food/${FICO[rid]||'fork-and-knife'}.svg" alt="" loading="lazy">`;
-function renderNav(){const cur=S.tab==='hafta'?'ilerleme':S.tab;$('#nav').innerHTML=TABS.map(([k,l,i])=>`<a href="#${k}" class="${cur===k?'on':''}" ${cur===k?'aria-current="page"':''}>${ico(i)}<span>${l}</span></a>`).join('');const g=$('#gear');if(g){g.innerHTML=ico('settings');g.classList.toggle('on',S.tab==='ayarlar'||S.tab==='plan')}}
-function dateBar(){return`<div class="datebar"><button data-a="prev" aria-label="Önceki gün">‹</button><input type="date" id="dpick" value="${S.date}"><button data-a="next" aria-label="Sonraki gün">›</button><button data-a="today">Bugün</button></div>`}
+function renderNav(){const cur=S.tab==='hafta'?'ilerleme':S.tab;$('#nav').innerHTML=TABS.map(([k,l,i])=>`<a href="#${k}" class="${cur===k?'on':''}" ${cur===k?'aria-current="page"':''}>${ico(i)}<span>${l}</span></a>`).join('');const g=$('#gear');if(g){g.innerHTML=ico('settings');g.classList.toggle('on',S.tab==='ayarlar'||S.tab==='plan')}
+  const T={bugun:'Bugün',antrenman:'Antrenman',beslenme:'Beslenme',saglik:'Sağlık',ilerleme:'İlerleme',ayarlar:'Ayarlar',plan:'Planım',hafta:'İlerleme'};const tt=$('#ttl');if(tt)tt.textContent=KEY?(T[S.tab]||'Herkül'):'Herkül';
+  const showD=!!KEY&&['bugun','antrenman','beslenme','saglik'].includes(S.tab),dd=pd(S.date),ch=$('#dchip');if(ch){ch.hidden=!showD;$('#dlab').textContent=dd.getDate()+' '+MON[dd.getMonth()];const p=$('#dpick');if(p&&p.value!==S.date)p.value=S.date}
+  const td=$('#tdy'),tdy=ymd(new Date());if(td)td.hidden=!showD||(S.tab==='saglik'?S.date===tdy:weekStart(S.date)===weekStart(tdy))}
+function dateBar(){if(!['bugun','antrenman','beslenme'].includes(S.tab))return'';const st=weekStart(S.date),td=ymd(new Date()),pg=sett().program||{};
+  return`<div class="wstrip" role="group" aria-label="Hafta">${Array.from({length:7},(_,i)=>{const dt=addD(st,i),x=pd(dt),dw=x.getDay(),p=pg[dw]||{},dy=day(dt);
+    const col=(dy.workouts||[]).length?'#4ADE80':/tenis/i.test(p.t||'')?'#F5B547':parseEx(p.ex||'').filter(e=>e.n).length>=3?'#52525B':'transparent';
+    return`<button class="${dt===S.date?'on':''}${dt===td?' td':''}" data-a="day" data-i="${dt}" aria-label="${esc(DOWL[dw]+' '+nice(dt))}" aria-pressed="${dt===S.date}"><small>${DOW[dw]}</small><b>${x.getDate()}</b><i style="background:${col}"></i></button>`}).join('')}</div>`}
 
 
 
@@ -813,30 +819,25 @@ function vBeslenme(){
   const d=bpDay(S.date),pre=S.date<P.start,tl=v=>`${Math.round(v).toLocaleString('tr-TR')} TL`;
   const wkI=S.bpWk??Math.min(3,Math.floor(bpIdx(S.date)/7)),W=P.weeks[wkI];
   const tot4=P.total28+P.kreatin28;
-  return`<section class="hero"><div class="wrap">${dateBar()}
-    <h2 class="hh">${esc(DOWL[pd(S.date).getDay()])} · ${d.tr?'Antrenman günü':'Dinlenme / tenis günü'}</h2>
-    ${pre?`<p style="margin:4px 0 10px;color:#ff8a80;font-weight:600">Plan ${esc(nice(P.start))} tarihinde başlıyor. Bu, o güne denk gelen günün önizlemesi.</p>`:''}
-    <div class="kv">
-      <div><small>Kalori</small><b>${d.kcal}</b><small>hedef ${d.target}</small></div>
-      <div><small>Protein</small><b>${d.p} g</b><small>hedef 180</small></div>
-      <div><small>Karbonhidrat</small><b>${d.c} g</b></div><div><small>Yağ</small><b>${d.f} g</b></div>
-      <div><small>Günün maliyeti</small><b>${tl(d.tl)}</b><small>whey dahil</small></div>
-    </div>
-    <div class="row" style="margin-top:12px"><button class="pri" data-a="bpall">Tüm günü günlüğe ekle</button></div>
-  </div></section>
+  const dd0=day(S.date),lg=tot(dd0),left=r0(d.target-lg.kcal),fr=Math.max(0,Math.min(1,lg.kcal/(d.target||1))),wt=num(dd0.water),wT=num(sett().waterT)||3500,fl=v=>(v/1000).toFixed(1).replace('.',',');
+  return`<div class="wrap top">${dateBar()}
+  <section class="card nsum"><div class="nsum-r"><div class="ring2" style="--f:${(fr*100).toFixed(1)}%"><div><b>${Math.abs(left).toLocaleString('tr-TR')}</b><small>${left>=0?'kcal kaldı':'kcal fazla'}</small></div></div>
+    <div class="mbars2">${[['Protein',lg.p,d.p,'#60A5FA'],['Karbonhidrat',lg.c,d.c,'#F5B547'],['Yağ',lg.f,d.f,'#A78BFA']].map(([l,v,g,c])=>`<div><div class="r"><span>${l}</span><b>${r0(v)} / ${r0(g)} g</b></div><div class="bar"><i style="width:${Math.min(100,g?v/g*100:0)}%;background:${c}"></i></div></div>`).join('')}</div></div>
+    <div class="nsum-c"><div class="mini"><div><small>Su</small><b>${fl(wt)} <span>/ ${fl(wT)} L</span></b></div><button class="wplus" data-a="w+" aria-label="250 ml su ekle">+</button></div><div class="mini"><div><small>Günün maliyeti</small><b>${tl(d.tl)}</b></div></div></div>
+    <p class="mut" style="margin:14px 0 0">${esc(DOWL[pd(S.date).getDay()])} · ${d.tr?'antrenman günü':'dinlenme / tenis günü'} · plan ${d.kcal} kcal${pre?` · plan ${esc(nice(P.start))} tarihinde başlıyor, bu o güne denk gelen günün önizlemesi`:''}</p>
+    <button class="ghost2 full" style="margin-top:12px" data-a="bpall">Tüm günü günlüğe ekle</button></section></div>
   <div class="wrap main grid">
-  ${d.meals.map(m=>`<div class="card bp-meal">
-    <div class="bp-top"><div style="display:flex;gap:12px;align-items:center"><span class="bpico">${fimg(m.rid)}</span><div><span class="bp-time">${esc(m.time)}</span> <span class="mut">· ${esc(m.lbl)}</span><h3 style="margin:4px 0 0">${esc(m.name)}</h3></div></div>
-      <button data-a="bpdone" data-m="${esc(m.k)}" class="${bpLogged(day(S.date),m)?'pri':''}">${bpLogged(day(S.date),m)?'Eklendi ✓':'Günlüğe ekle'}</button></div>
-    <div><div class="bp-it h"><span>Malzeme</span><span>Miktar</span><span>kcal</span><span>TL</span></div>
-    ${m.items.map(i=>`<div class="bp-it"><span>${esc(i.n)}</span><span>${esc(i.lab)}</span><span>${i.kcal}</span><span>${i.tl.toFixed(0)}</span></div>`).join('')}</div>
-    <div class="bp-sum"><span><b>${m.kcal}</b> kcal</span><span>P <b>${m.p}</b> g</span><span>K <b>${m.c}</b> g</span><span>Y <b>${m.f}</b> g</span><span><b>${tl(m.tl)}</b></span></div>
-    <details class="bp"><summary>Nasıl hazırlanır${m.sure?` · ${esc(m.sure)}`:''}</summary>
+  ${(()=>{const dd=day(S.date);let nk=null;for(const m of d.meals)if(!bpLogged(dd,m)){nk=m.k;break}const dn=d.meals.filter(m=>bpLogged(dd,m)).length;
+    const body=m=>`<div class="mmac"><b>${m.kcal} kcal</b><span class="cp">P ${m.p} g</span><span class="cc">K ${m.c} g</span><span class="cf">Y ${m.f} g</span><span class="tl">${tl(m.tl)}</span></div>
+      <div class="mlist">${m.items.map(i=>`<div><span>${esc(i.n)}</span><span>${esc(i.lab)} · ${i.kcal} kcal</span></div>`).join('')}</div>
+      <details class="bp"><summary>Nasıl hazırlanır${m.sure?` · ${esc(m.sure)}`:''}</summary>
       <ol style="margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.5">${(m.steps&&m.steps.length?m.steps:[m.tarif]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
       <p class="mut" style="font-size:13px">Gramajlar yukarıdaki listedeki gibi; tuz ve baharat serbest (kalorisi önemsiz).</p>
-      ${/^https:\/\/(www\.)?youtube\.com\//.test(m.video||'')?`<p style="margin:6px 0 0"><a href="${esc(m.video)}" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">▶ Örnek video: ${esc(m.vt)}</a><br><span class="mut" style="font-size:12px">Videodaki tarifin yağ, peynir ve porsiyon miktarları farklı olabilir; tekniğe bak, gramajları buradan al.</span></p>`:''}
-    </details>
-  </div>`).join('')}
+      ${/^https:\/\/(www\.)?youtube\.com\//.test(m.video||'')?`<p style="margin:6px 0 0"><a href="${esc(m.video)}" target="_blank" rel="noopener" style="color:var(--ink);font-weight:600">▶ Örnek video: ${esc(m.vt)}</a><br><span class="mut" style="font-size:12px">Videodaki tarifin yağ, peynir ve porsiyon miktarları farklı olabilir; tekniğe bak, gramajları buradan al.</span></p>`:''}
+      </details>`;
+    return`<div class="sec-t2"><h3>Öğünler</h3><span>${dn} / ${d.meals.length} tamamlandı</span></div>`+d.meals.map(m=>{const on=bpLogged(dd,m);
+      if(m.k===nk)return`<article class="card meal nx"><div class="mx-h"><span class="lab">Sıradaki · ${esc(m.time)}</span><span class="mut">${esc(m.lbl)}</span></div><h3>${esc(m.name)}</h3>${body(m)}<div class="mx-b"><button class="pri" data-a="bpdone" data-m="${esc(m.k)}">Yedim</button></div></article>`;
+      return`<details class="meal${on?' done':''}"><summary><span class="mck">${on?ico('check'):''}</span><span class="mt"><small>${esc(m.time)} · ${esc(m.lbl)}</small><b>${esc(m.name)}</b></span><span class="mk">${m.kcal} kcal</span></summary><div class="mbody">${body(m)}<div class="mx-b"><button class="${on?'ghost2':'pri'}" data-a="bpdone" data-m="${esc(m.k)}">${on?'Yemedim olarak işaretle':'Yedim'}</button></div></div></details>`}).join('')})()}
   <div class="card"><h2>Market listesi</h2>
     <p class="mut">Taze ürünler haftalık, kuru gıdalar ve takviyeler ayda bir alınır. Tutarlar o hafta tüketeceğin miktarın maliyeti; paket artanı sonraki haftaya geçer.</p>
     <div class="wkbtns">${P.weeks.map((w,i)=>`<button class="${i===wkI?'on':''}" data-a="bpwk" data-i="${i}">${i+1}. hafta · ${esc(nice(w.from))}</button>`).join('')}</div>
@@ -945,25 +946,30 @@ function metric(d,date,k,l,u,dec,lowerBetter){const v=d[k];if(v==null)return`<di
   if(b){const df=v-b.m,good=lowerBetter?df<0:df>0;tr=`<i class="${Math.abs(df)<b.sd*.5?'':good?'up':'down'}">${df>0?'▲':'▼'} ${Math.abs(df).toFixed(dec)} · 30g ort. ${b.m.toFixed(dec)}</i>`}
   return`<div class="m"><small>${l}</small><b>${typeof v==='number'?v.toFixed(dec):esc(v)}</b> <span class="mut">${u}</span><br>${tr}</div>`}
 function stageBar(s){if(!s||!s.asleep)return'<p class="mut">Bu gece için uyku kaydı yok.</p>';const tot=(s.deep||0)+(s.light||0)+(s.rem||0)+(s.awake||0)||1;
-  const seg=[['deep','Derin','#e10600'],['rem','REM','#ff8a80'],['light','Hafif','#6b6b6b'],['awake','Uyanık','#e8e8e8']];
+  const seg=[['deep','Derin','#3B5BDB'],['rem','REM','#60A5FA'],['light','Hafif','#93C5FD'],['awake','Uyanık','#F5B547']],h2=m=>Math.floor((m||0)/60)+':'+pad(r0((m||0)%60));
   return`<div class="stg">${seg.map(([k,,c])=>`<span style="width:${(s[k]||0)/tot*100}%;background:${c}"></span>`).join('')}</div>
-   <div class="leg">${seg.map(([k,l,c])=>`<span><i style="background:${c}"></i>${l} ${hm(s[k]||0)}</span>`).join('')}</div>`}
+   <div class="leg">${seg.map(([k,l,c])=>`<span><em><i style="background:${c}"></i>${l}</em><b>${h2(s[k])}</b></span>`).join('')}</div>`}
 function vSaglik(){
   if(!S.fit)return`<div class="wrap main"><div class="card"><h2>Fitbit verisi yükleniyor…</h2><p class="mut">Veri dosyası gelmezse senkron henüz çalışmamış olabilir.</p></div></div>`;
   const d=fd(S.date)||{date:S.date},rec=recovery(S.date),s=d.sleep,sb=sleepBase(S.date),i=syncInfo();
   const col=rec?(rec.score>=67?'var(--ok)':rec.score>=34?'#f5f5f5':'var(--acc)'):'var(--mut)';
-  return`<section class="hero"><div class="wrap">${dateBar()}
-   <div class="heroGrid"><div class="bigdial">${dial(rec?rec.score/100:0,recColor(rec?rec.score:null),rec?rec.score:'–',rec?'%':'','Toparlanma',rec?rec.score>=67?'Yüklenmeye hazırsın':rec.score>=34?'Orta: planı uygula, zorlamadan':'Düşük: hafif tut, iyi uyu':'deneysel skor','#saglik')}
-     <p class="mut" style="margin:8px 0 0;text-align:center">${rec?'Bileşen puanları: '+rec.parts.map(p=>`${p[0]} ${r0(p[1])}`).join(' · '):'Hesap için en az 5 günlük HRV/nabız geçmişi gerekiyor.'}</p></div>
-   <div class="stats">
-    <div class="stat"><small>Uyku</small><b>${s?hm(s.asleep):'–'}</b>${s?`<small>${esc(s.start)} → ${esc(s.end)} · verim %${s.eff??'–'}</small>`:''}</div>
-    <div class="stat"><small>Dinlenik nabız</small><b>${d.rhr??'–'}</b><small>bpm</small></div>
-    <div class="stat"><small>HRV</small><b>${d.hrv!=null?d.hrv.toFixed(0):'–'}</b><small>ms</small></div>
-    <div class="stat"><small>Adım</small><b>${d.steps!=null?d.steps.toLocaleString('tr-TR'):'–'}</b></div>
-   </div></div></div></section>
+  const rs=rec?rec.score:null,rc=recColor(rs),lvl=rs==null?'Veri yok':rs>=67?'Hazırsın':rs>=34?'Orta seviye':'Düşük';
+  const adv=rs==null?'Hesap için en az 5 günlük HRV ve nabız geçmişi gerekiyor.':rs>=67?'Yüklenmeye hazırsın, planı tam uygula.':rs>=34?'Planı uygula ama zorlama; setleri 2–3 tekrar kala bitir.':'Bugün hafif tut: yürüyüş, esneme, erken yat.';
+  const h7=Array.from({length:7},(_,k)=>{const dt=addD(S.date,k-6);return{dt,v:fd(dt)?.hrv??null}}),hmx=Math.max(...h7.map(x=>x.v||0),1),hv=h7.filter(x=>x.v!=null),havg=hv.length?r0(hv.reduce((a,b)=>a+b.v,0)/hv.length):null;
+  const h2=m=>Math.floor(m/60)+':'+pad(r0(m%60)),wst=weekStart(S.date),alc=Array.from({length:7},(_,k)=>num(day(addD(wst,k)).alc)>0).filter(Boolean).length;
+  let pain=null,pdt='';for(const x of allDays())for(const w of x.workouts||[])if(w.pain!==undefined&&w.pain!==''){pain=num(w.pain);pdt=x.date}
+  const tile=(l,v,u)=>`<div class="tile"><small>${l}</small><b>${v}</b><span>${u}</span></div>`;
+  return`<div class="wrap top">
+   <section class="rhero" style="--rc:${rc}"><div class="rh-t"><div class="ring2 lg" style="--f:${rs??0}%;--rcol:${rc}"><div><b>${rs??'–'}<span>${rs!=null?'%':''}</span></b><small style="color:${rc}">Toparlanma</small></div></div><div><h2>${lvl}</h2><p>${adv}</p></div></div>
+     <div class="rh-s">${[['HRV',d.hrv!=null?r0(d.hrv):'–','ms'],['Nabız',d.rhr??'–','bpm'],['SpO₂',d.spo2!=null?r0(d.spo2):'–','%']].map(([l,v,u])=>`<div><small>${l}</small><b>${v} <span>${u}</span></b></div>`).join('')}</div>
+     ${rec?`<p class="rh-p">Bileşenler: ${rec.parts.map(p=>`${p[0]} ${r0(p[1])}`).join(' · ')}</p>`:''}</section>
+   <section class="card slp"><div class="slp-h"><div><span class="lab">Uyku</span><b class="big2">${s?h2(s.asleep):'–'}</b></div><div class="slp-r">${s?`<span>${esc(s.start)} → ${esc(s.end)}</span><span class="ok">Verim %${s.eff??'–'}</span>`:''}${sb?`<span>30 gün ort. ${h2(sb)}</span>`:''}</div></div>${stageBar(s)}
+     ${d.naps?.length?`<p class="mut">Gün içi uyku: ${d.naps.map(n=>`${esc(n.start)}–${esc(n.end)} (${hm(n.asleep)})`).join(', ')}</p>`:''}</section>
+   <section class="card h7" style="--rc:${rc}"><div class="h7-h"><span class="lab">HRV · son 7 gün</span><span class="mut">${havg!=null?'ort. '+havg+' ms':''}</span></div>
+     <div class="h7-b">${h7.map((x,k)=>`<div><span class="${k===6?'cur':''}">${x.v!=null?r0(x.v):'–'}</span><i class="${k===6?'cur':''}" style="height:${x.v!=null?Math.max(6,r0(x.v/hmx*80)):4}px"></i><small>${DOW[pd(x.dt).getDay()]}</small></div>`).join('')}</div></section>
+   <div class="tiles">${tile('Adım',d.steps!=null?d.steps.toLocaleString('tr-TR'):'–','hedef '+num(sett().stepT||10000).toLocaleString('tr-TR'))}${tile('Yakılan',d.kcal!=null?r0(d.kcal).toLocaleString('tr-TR'):'–','kcal')}${tile('Alkol',alc+' gün','bu hafta')}${tile('Bel ağrısı',pain!=null?pain+' / 10':'–',pdt?'son kayıt '+nice(pdt):'kayıt yok')}</div>
+  </div>
   <div class="wrap main grid">
-   <div class="card"><h2>Uyku</h2>${s?`<p class="mut" style="margin:4px 0">${esc(s.start)} – ${esc(s.end)} · yatakta ${hm(s.inBed)} · uyku ${hm(s.asleep)}${sb?` · 30g ort. ${hm(sb)}`:''}</p>`:''}${stageBar(s)}
-     ${d.naps?.length?`<p class="mut">Gün içi uyku: ${d.naps.map(n=>`${esc(n.start)}–${esc(n.end)} (${hm(n.asleep)})`).join(', ')}</p>`:''}</div>
    <div class="card"><h2>Toparlanma göstergeleri</h2><div class="mgrid" style="margin-top:10px">
      ${metric(d,S.date,'rhr','Dinlenik nabız','bpm',0,true)}${metric(d,S.date,'hrv','HRV (ortalama)','ms',1)}${metric(d,S.date,'hrvDeep','HRV (derin uyku)','ms',1)}
      ${metric(d,S.date,'hrSleep','Uyku nabzı','bpm',0,true)}${metric(d,S.date,'spo2','SpO2','%',1)}${metric(d,S.date,'resp','Solunum','/dk',1,true)}${metric(d,S.date,'tempDev','Cilt sıcaklığı sapması','°C',2,true)}</div>
@@ -988,18 +994,18 @@ function vSaglik(){
 function bars(svg,pts,col,target,fmt){const W=svg.clientWidth||600,H=180,P={l:38,r:8,t:10,b:22};svg.setAttribute('viewBox',`0 0 ${W} ${H}`);const ys=pts.map(p=>p.y).filter(v=>v!=null);if(!ys.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="13">Veri yok</text>`;return}
   const mx=Math.max(...ys,target||0)*1.1||1,bw=(W-P.l-P.r)/pts.length,Y=v=>H-P.b-(H-P.t-P.b)*v/mx;let g='';
   for(let i=0;i<=3;i++){const v=mx*i/3;g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".1"/><text x="${P.l-5}" y="${Y(v)+4}" font-size="10" text-anchor="end" fill="currentColor" opacity=".6">${fmt?fmt(v):r0(v)}</text>`}
-  pts.forEach((p,i)=>{if(p.y==null)return;g+=`<rect x="${P.l+i*bw+1}" y="${Y(p.y)}" width="${Math.max(1,bw-2)}" height="${H-P.b-Y(p.y)}" rx="2" fill="${p.hl?'var(--acc)':col}"/>`});
-  if(target)g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(target)}" y2="${Y(target)}" stroke="var(--acc)" stroke-dasharray="4 4"/>`;
+  pts.forEach((p,i)=>{if(p.y==null)return;g+=`<rect x="${P.l+i*bw+1}" y="${Y(p.y)}" width="${Math.max(1,bw-2)}" height="${H-P.b-Y(p.y)}" rx="2" fill="${p.hl?'#F4F4F5':col}"/>`});
+  if(target)g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(target)}" y2="${Y(target)}" stroke="#8A8A93" stroke-dasharray="4 4"/>`;
   g+=`<text x="${P.l}" y="${H-6}" font-size="10" fill="currentColor" opacity=".6">${esc(pts[0].lab)}</text><text x="${W-P.r}" y="${H-6}" font-size="10" text-anchor="end" fill="currentColor" opacity=".6">${esc(pts[pts.length-1].lab)}</text>`;svg.innerHTML=g}
 function drawHealth(){const ds=Array.from({length:30},(_,i)=>addD(S.date,i-29)),lab=dt=>{const x=pd(dt);return x.getDate()+' '+MON[x.getMonth()]};
   const sl=$('#cSl');if(sl)bars(sl,ds.map(dt=>({y:fd(dt)?.sleep?.asleep!=null?fd(dt).sleep.asleep/60:null,lab:lab(dt),hl:dt===S.date})),'#6b6b6b',num(sett().sleepT)||8,v=>v.toFixed(1));
   const st=$('#cSt');if(st)bars(st,ds.map(dt=>({y:fd(dt)?.steps??null,lab:lab(dt),hl:dt===S.date})),'#6b6b6b',num(sett().stepT)||10000,v=>v>=1000?r1(v/1000)+'k':r0(v));
   const pt=k=>ds.filter(dt=>fd(dt)?.[k]!=null).map(dt=>({x:+pd(dt),y:fd(dt)[k]}));
-  const rh=$('#cRh');if(rh)line(rh,[{pts:pt('rhr'),c:'var(--acc)',w:2,dots:true,n:'Dinlenik nabız'}],{});
+  const rh=$('#cRh');if(rh)line(rh,[{pts:pt('rhr'),c:'#F87171',w:2,dots:true,n:'Dinlenik nabız'}],{});
   const hv=$('#cHv');if(hv)line(hv,[{pts:pt('hrv'),c:'#f5f5f5',w:2,dots:true,n:'HRV ms'}],{});}
 
 function dial(frac,color,big,unit,label,sub,href){const R=44,C=2*Math.PI*R,f=Math.max(0,Math.min(1,frac||0));return`<a class="dial${ANIM?' anim':''}" href="${href||'#saglik'}" style="--dc:${color}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${R}" class="dtr"/><circle cx="50" cy="50" r="${R}" class="dgl" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-f)).toFixed(1)}" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="${R}" class="dva" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-f)).toFixed(1)}" transform="rotate(-90 50 50)"/></svg><div class="dct"><b>${big}</b>${unit?`<i>${unit}</i>`:''}</div><span class="dl">${label}</span>${sub?`<span class="ds">${sub}</span>`:''}</a>`}
-const recColor=sc=>sc==null?'#3a3a3a':sc>=67?'#16ec06':sc>=34?'#ffde00':'#ff0026';
+const recColor=sc=>sc==null?'#3F3F46':sc>=67?'#4ADE80':sc>=34?'#F5B547':'#EF4444';
 function ringSvg(v1,t1,v2,t2,center,sub){const C1=2*Math.PI*56,C2=2*Math.PI*40,f1=Math.min(1,t1?v1/t1:0),f2=Math.min(1,t2?v2/t2:0);
   return`<svg class="rg" viewBox="0 0 132 132" role="img" aria-label="Kalori ve protein halkası"><circle cx="66" cy="66" r="56" fill="none" stroke="#2a0606" stroke-width="12"/><circle cx="66" cy="66" r="56" fill="none" stroke="#e10600" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C1}" stroke-dashoffset="${C1*(1-f1)}" transform="rotate(-90 66 66)"/><circle cx="66" cy="66" r="40" fill="none" stroke="#262626" stroke-width="9"/><circle cx="66" cy="66" r="40" fill="none" stroke="#f2f2f2" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C2}" stroke-dashoffset="${C2*(1-f2)}" transform="rotate(-90 66 66)"/><text x="66" y="66" text-anchor="middle" fill="#fff" font-family=var(--fd) font-weight="700" font-size="30">${esc(center)}</text><text x="66" y="84" text-anchor="middle" fill="#9a9a9a" font-size="11">${esc(sub)}</text></svg>`}
 function sparkSvg(vals){const v=vals.filter(x=>x!=null);if(v.length<2)return'';const mn=Math.min(...v),mx=Math.max(...v),W=96,H=36;const pts=vals.map((x,i)=>x==null?null:[i/(vals.length-1)*W,H-4-(mx===mn?.5:(x-mn)/(mx-mn))*(H-8)]).filter(Boolean);return`<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="7 günlük HRV"><polyline fill="none" stroke="#e10600" stroke-width="2.2" stroke-linejoin="round" points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ')}"/><circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="3" fill="#e10600"/></svg>`}
@@ -1074,11 +1080,15 @@ function vBugun(){
 function vAntrenman(){
   const d=day(S.date),dw=pd(S.date).getDay(),pr=sett().program[dw]||{t:'',ex:''};
   const ws=d.workouts||[];
-  return`<section class="hero"><div class="wrap">${dateBar()}<h2 class="hh">${esc(DOWL[dw])} · ${esc(pr.t||'—')}</h2>
-    ${parseEx(pr.ex).filter(e=>e.n).length>=3?'':`<p style="opacity:.85;margin:6px 0 6px">${esc(String(pr.ex||'').split('\n').join(' · '))}</p>`}${(()=>{const n=phaseNote(progPhase(S.date));return n?`<p style="margin:0 0 12px;font-weight:600;color:#ff8a80">${esc(n)}</p>`:'<div style="height:6px"></div>'})()}
-    <div class="row"><button class="pri" data-a="wplan">Planı bugüne yükle</button><button style="background:rgba(255,255,255,.12);color:#fff" data-a="wnew">Boş antrenman ekle</button></div></div></section>
+  const exs=parseEx(pr.ex).filter(e=>e.n),gym=exs.length>=3,pn=phaseNote(progPhase(S.date)),w0=ws[0];
+  const ttl=(pr.t||'Dinlenme').split('(')[0].trim(),mus=((pr.t||'').match(/\(([^)]+)\)/)||[])[1]||'',nset=exs.reduce((a,e)=>a+(num(e.s)||0),0),m0=gym?exMeta(exs[0].n):null;
+  const cta=!ws.length?`<button class="pri" data-a="wplan">Planı yükle</button><button class="ghost2" data-a="wnew">Boş antrenman</button>`:w0.end?`<span class="hdone">✓ Tamamlandı${w0.min?' · '+esc(w0.min)+' dk':''}</span>`:w0.start?`<span class="hlive">Antrenman sürüyor · aşağıda</span>`:`<button class="pri" data-a="wstart" data-w="0">${ico('player-play')}Antrenmana başla</button>`;
+  return`<div class="wrap top">${dateBar()}
+    <section class="whero${m0?'':' np'}">${m0?`<img src="img/ex/${m0.img}-0.webp" alt="">`:''}<div class="wh-in"><small>${esc(DOWL[dw])}${mus?' · '+esc(mus):''}</small><h2>${esc(gym&&!/gün/i.test(ttl)?ttl+' günü':ttl)}</h2>
+      <p>${gym?`${exs.length} hareket · ${nset} set · ~${exs.length>=8?80:70} dk`:esc(String(pr.ex||'').split('\n').filter(Boolean).join(' · ')||'Hafif yürüyüş, esneme, bol su')}</p>${pn?`<p class="wh-n">${esc(pn)}</p>`:''}
+      <div class="wh-b">${cta}</div></div></section></div>
   <div class="wrap main grid">
-  ${(()=>{const ph=progPhase(S.date),ex=parseEx(pr.ex).filter(e=>e.n);if(ex.length<3)return'';return`<div><div class="sec-t"><h3>Bugünün hareketleri</h3><span class="mut">${ex.length} hareket</span></div><div class="exgrid">${ex.map((e,i)=>{const m=exMeta(e.n),ss=ph&&!ph.pre&&(ph.intro||ph.deload)&&num(e.s)>1?(ph.deload?Math.max(1,Math.round(e.s/2)):e.s-1):e.s,lp=lastPerf(e.n,S.date),rr=(e.plan.split('x')[1]||e.r);return`<div class="excard"><div class="eximg">${m?`<img src="img/ex/${m.img}-0.webp" alt="${esc(e.n)} başlangıç pozisyonu" loading="lazy"><img class="b" src="img/ex/${m.img}-1.webp" alt="" loading="lazy">`:`<div class="noimg"></div>`}<span class="n">${i+1}</span>${(()=>{const u=musOf(e.n);return u?bodyMap(u[0],u[1]):''})()}</div><div class="exbody"><b>${esc(e.n)}</b><span class="sr">${ss} × ${esc(rr)}</span>${(()=>{const u=musOf(e.n);return u?`<div class="kas">${u[0].map(k=>`<span class="p">${esc(TRM[k]||k)}</span>`).join('')}${u[1].map(k=>`<span>${esc(TRM[k]||k)}</span>`).join('')}</div>`:''})()}${lp?`<small class="mut">${esc(lp)}</small>`:''}</div></div>`}).join('')}</div><p class="mut" style="font-size:12px;margin:8px 2px 0">Fotoğraflar: free-exercise-db (kamu malı). Kas haritası: react-body-highlighter (MIT). Parlak kırmızı ana kaslar, koyu kırmızı yardımcı kaslar.</p></div>`})()}
+  ${(()=>{const ph=progPhase(S.date),ex=parseEx(pr.ex).filter(e=>e.n);if(ex.length<3||ws.length)return'';return`<div><div class="sec-t"><h3>Hareketler</h3><span class="mut">${ex.length} hareket</span></div><div class="exgrid">${ex.map((e,i)=>{const m=exMeta(e.n),ss=ph&&!ph.pre&&(ph.intro||ph.deload)&&num(e.s)>1?(ph.deload?Math.max(1,Math.round(e.s/2)):e.s-1):e.s,lp=lastPerf(e.n,S.date),rr=(e.plan.split('x')[1]||e.r);return`<div class="excard"><div class="eximg">${m?`<img src="img/ex/${m.img}-0.webp" alt="${esc(e.n)} başlangıç pozisyonu" loading="lazy"><img class="b" src="img/ex/${m.img}-1.webp" alt="" loading="lazy">`:`<div class="noimg"></div>`}<span class="n">${i+1}</span>${(()=>{const u=musOf(e.n);return u?bodyMap(u[0],u[1]):''})()}</div><div class="exbody"><b>${esc(e.n)}</b><span class="sr">${ss} × ${esc(rr)}</span>${(()=>{const u=musOf(e.n);return u?`<div class="kas">${u[0].map(k=>`<span class="p">${esc(TRM[k]||k)}</span>`).join('')}${u[1].map(k=>`<span>${esc(TRM[k]||k)}</span>`).join('')}</div>`:''})()}${lp?`<small class="mut">${esc(lp)}</small>`:''}</div></div>`}).join('')}</div><p class="mut" style="font-size:12px;margin:8px 2px 0">Fotoğraflar: free-exercise-db (kamu malı). Kas haritası: react-body-highlighter (MIT). Parlak kırmızı ana kaslar, koyu kırmızı yardımcı kaslar.</p></div>`})()}
   ${(fd(S.date)?.ex||[]).length?`<div class="card"><h3>Fitbit'in bu gün algıladığı egzersizler</h3>${fd(S.date).ex.map((e,k)=>`<div class="exrow"><span><b>${esc(exName(e))}</b> · ${esc(e.start)} · ${e.min} dk · ${e.kcal??'–'} kcal · ort. nabız ${e.hr??'–'}</span><button class="ghost" data-a="exw" data-i="${k}">Ekle</button></div>`).join('')}</div>`:''}
   ${ws.length?ws.map((w,wi)=>`<div class="card wk${w.start&&!w.end?' live':''}">
     <div class="whead"><div><small>${esc(w.type||'Gym')}</small><input class="wtitle" data-w="${wi}" data-k="title" value="${esc(w.title||'')}" placeholder="Antrenman adı" aria-label="Antrenman adı"></div>
@@ -1153,18 +1163,18 @@ function vIlerleme0(){
   const w=ds.filter(d=>num(d.body.weight)),last=w[w.length-1],first=w[0];
   const bf=ds.filter(d=>num(d.body.bf)),lb=bf[bf.length-1];
   const lean=last&&lb?r1(num(last.body.weight)*(1-num(lb.body.bf)/100)):0;
-  return`<section class="hero"><div class="wrap"><h2 class="hh">${last?`${last.body.weight} kg${first&&first!==last?` · başlangıçtan ${num(last.body.weight)-num(first.body.weight)>0?'+':''}${r1(num(last.body.weight)-num(first.body.weight))} kg`:''}`:'İlk ölçümünü aşağıdan gir'}</h2>
-    <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:14px">
-      <div class="stat"><small>Yağ oranı</small><b>${lb?lb.body.bf+' %':'–'}</b><small>Hedef %13–17</small></div>
-      <div class="stat"><small>Yağsız kütle (tahmini)</small><b>${lean?lean+' kg':'–'}</b></div>
-      <div class="stat"><small>Bel</small><b>${ds.filter(d=>num(d.body.waist)).slice(-1)[0]?.body.waist||'–'}${ds.some(d=>num(d.body.waist))?' cm':''}</b></div>
-      <div class="stat"><small>Ölçüm sayısı</small><b>${ds.length}</b></div></div>
-    ${(()=>{const e=trendETA();return`<div class="eta">${e.t17?`<div><small>Tahmini varış · %17</small><b>${esc(e.t17)}</b></div><div><small>%15</small><b>${esc(e.t15)}</b></div><div><small>%13</small><b>${esc(e.t13)}</b></div><p>Şu anki trend: haftada ${String(Math.abs(e.wk)).replace('.',',')} puan düşüş · son 8 haftanın ölçümlerine göre.</p>`:`<p>${esc(e.msg)}</p>`}</div>`})()}</div></section>
+  const dW=last&&first&&first!==last?r1(num(last.body.weight)-num(first.body.weight)):null,wa=ds.filter(d=>num(d.body.waist)).slice(-1)[0];
+  return`<div class="wrap top">
+   <section class="card"><div class="wc-h"><div><span class="lab">Kilo</span><b class="big2">${last?String(last.body.weight).replace('.',','):'–'} <span>kg</span></b></div>${dW!=null?`<span class="dtag">${dW>0?'+':''}${String(dW).replace('.',',')} kg başlangıçtan</span>`:''}</div>
+     ${last?'<svg class="chart" id="cW" style="margin-top:10px"></svg>':'<p class="mut" style="margin:10px 0 0">İlk tartını Bugün sekmesindeki "Tartı" bölümüne gir.</p>'}
+     ${(()=>{const e=trendETA();return`<div class="eta">${e.t17?`<div><small>Tahmini varış · %17</small><b>${esc(e.t17)}</b></div><div><small>%15</small><b>${esc(e.t15)}</b></div><div><small>%13</small><b>${esc(e.t13)}</b></div><p>Şu anki trend: haftada ${String(Math.abs(e.wk)).replace('.',',')} puan düşüş · son 8 haftanın ölçümlerine göre.</p>`:`<p>${esc(e.msg)}</p>`}</div>`})()}</section>
+   <div class="tiles"><div class="tile"><small>Yağ oranı</small><b>${lb?String(lb.body.bf).replace('.',',')+' %':'–'}</b><span>hedef %13–17</span></div><div class="tile"><small>Yağsız kütle</small><b>${lean?String(lean).replace('.',',')+' kg':'–'}</b><span>tahmini</span></div><div class="tile"><small>Bel</small><b>${wa?wa.body.waist+' cm':'–'}</b><span>son ölçüm</span></div><div class="tile"><small>Ölçüm</small><b>${ds.length}</b><span>kayıt</span></div></div>
+  </div>
   <div class="wrap main grid">
     ${vMeasure()}
     <div class="card"><h2>Ölçü grafikleri</h2><label style="max-width:260px">Ölçü<select id="mSel">${MEAS.filter(([k])=>k!=='weight'&&k!=='bf').map(([k,l])=>`<option value="${k}" ${(S.mSel||'armR')===k?'selected':''}>${l}</option>`).join('')}</select></label><svg class="chart sm" id="cM" style="margin-top:8px"></svg><p class="mut" id="cMn"></p></div>
     <div class="card"><h2>Fotoğraf karşılaştırma</h2><div id="photos"><p class="mut">Yükleniyor…</p></div></div>
-    <div class="card"><h2>Kilo (7 günlük ortalama ile)</h2><svg class="chart" id="cW"></svg></div>
+    
     <div class="card"><h2>Yağ oranı ve bel</h2><svg class="chart" id="cB"></svg><p class="mut">Recomp'ta kilo yavaş değişir; bel ölçüsünün düşmesi ve ağırlıkların artması asıl ilerleme göstergesi. Akıllı tartı yağ oranı günden güne oynar, haftalık trende bak.</p></div>
     <div class="card"><h3>Ölçüm geçmişi</h3><div class="scroll"><table class="stack"><thead><tr><th>Tarih</th><th>Kilo</th><th>Bel</th><th>Yağ %</th></tr></thead><tbody>${ds.slice().reverse().map(d=>`<tr><td>${nice(d.date)}</td><td>${esc(d.body.weight||'')}</td><td>${esc(d.body.waist||'')}</td><td>${esc(d.body.bf||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Henüz ölçüm yok</td></tr>'}</tbody></table></div></div>
   </div>`;
@@ -1193,7 +1203,7 @@ function vAyarlar(){
   const s=sett(),t=targets(S.date);
   return setSeg()+`<div class="wrap main grid">
   <div class="card"><h2>Bağlantı</h2><p class="mut" style="margin:6px 0 10px">Veriler Google Drive'ındaki <b>herkul_veri.json</b> dosyasında. Fitbit verisi saatte bir Google tarafından güncellenir.${Object.keys(dirty).length?` Bekleyen kayıt: ${Object.keys(dirty).length}.`:''}</p>
-    <p class="mut" style="margin:0 0 10px">Uygulama sürümü: ${APP_VER}</p><div class="row"><button data-a="resync">Şimdi senkronla</button><button class="ghost" data-a="logout">Bu cihazın bağlantısını kes</button></div>
+    <p class="mut" style="margin:0 0 10px">Senkron: ${esc($('#store')?.textContent||'–')} · Uygulama sürümü: ${APP_VER}</p><div class="row"><button data-a="resync">Şimdi senkronla</button><button class="ghost" data-a="logout">Bu cihazın bağlantısını kes</button></div>
     <h3 style="margin-top:16px">Yedek ve dışa aktarma</h3><p class="mut" style="margin:4px 0 10px">Her pazar gece 03:00'te Drive'ına otomatik yedek alınır (son 8 hafta saklanır). İstediğin an kendi kopyanı da indirebilirsin.</p>
     <div class="row"><button data-a="expjson">Tüm verilerimi indir (JSON)</button><button data-a="expcsv">Günlük özet (Excel / CSV)</button></div></div>
   <div class="card"><h2>Profil</h2><p class="mut">Kalori hedefleri buradan hesaplanır. Kilo, en son girdiğin tartı değerinden otomatik güncellenir.</p>
@@ -1280,7 +1290,7 @@ function drawCharts(){
   const cv=$('#cV');if(cv){const wk={};for(const d of allDays())for(const w of d.workouts||[])for(const e of w.ex||[]){if(!e.n)continue;const st=weekStart(d.date);wk[st]=(wk[st]||0)+workSets(e).length}const st0=weekStart(S.date),pts=Array.from({length:8},(_,i)=>{const st=addD(st0,(i-7)*7);return{lab:nice(st).split(' ').slice(0,2).join(' '),y:wk[st]||0,hl:i===7}});bars(cv,pts,'#e10600',100,v=>r0(v))}
   const ds=allDays(),w=ds.filter(d=>num(d.body?.weight)).map(d=>({x:+pd(d.date),y:num(d.body.weight)}));
   const ma=w.map((p,i)=>{const win=w.filter(q=>q.x<=p.x&&q.x>p.x-7*864e5);return{x:p.x,y:win.reduce((a,b)=>a+b.y,0)/win.length}});
-  const cw=$('#cW');if(cw)line(cw,[{pts:w,c:'var(--mut)',w:1,dots:true,n:''},{pts:ma,c:'var(--acc)',w:3,n:'7 gün ort.'}],{});
+  const cw=$('#cW');if(cw)line(cw,[{pts:w,c:'#52525B',w:1,dots:true,n:''},{pts:ma,c:'#F4F4F5',w:3,n:'7 gün ort.'}],{});
   const bf=ds.filter(d=>num(d.body?.bf)).map(d=>({x:+pd(d.date),y:num(d.body.bf)}));
   const cb=$('#cB');if(cb){if(bf.length)line(cb,[{pts:bf,c:'var(--f)',w:3,dots:true,n:'Yağ %'}],{band:[13,17]});else{const wa=ds.filter(d=>num(d.body?.waist)).map(d=>({x:+pd(d.date),y:num(d.body.waist)}));line(cb,[{pts:wa,c:'var(--p)',w:3,dots:true,n:'Bel cm'}],{})}}
 }
@@ -1373,7 +1383,7 @@ document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){S.date=g.dataset.go}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,wi=+b.dataset.w,ei=+b.dataset.e;
   const A={
-    prev:()=>{S.date=addD(S.date,-1);render()},next:()=>{S.date=addD(S.date,1);render()},today:()=>{S.date=ymd(new Date());render()},
+    day:()=>{S.date=b.dataset.i;render()},prev:()=>{S.date=addD(S.date,-1);render()},next:()=>{S.date=addD(S.date,1);render()},today:()=>{S.date=ymd(new Date());render()},
     wprev:()=>{S.date=addD(S.date,-7);S.wk='';render()},wnext:()=>{S.date=addD(S.date,7);S.wk='';render()},
     del:()=>upd(S.date,d=>d.meals[b.dataset.m].splice(+b.dataset.i,1)),
     bpadd:()=>bpToLog(S.date,[b.dataset.m]),bpdone:()=>bpToggle(S.date,b.dataset.m),sub:()=>{S.sub=b.dataset.i;render()},tab:()=>{location.hash=b.dataset.i},bpall:()=>bpToLog(S.date,null),bpwk:()=>{S.bpWk=+b.dataset.i;render()},
@@ -1422,6 +1432,7 @@ document.addEventListener('click',e=>{
   A[a]&&A[a]();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='keyin')connectKey(e.target.value)});
+document.addEventListener('click',e=>{if(e.target.id==='dpick'){try{e.target.showPicker()}catch(_){}}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='phr'){const c=t.closest('.cmp');if(c)c.style.setProperty('--x',t.value+'%');return}if(t.id==='aiText')S.aiText=t.value});
 document.addEventListener('change',e=>{
   const t=e.target,ds=t.dataset;
@@ -1456,7 +1467,7 @@ function start(d){if(d&&d.tab)S.tab=d.tab;if(d&&d.date)S.date=d.date;const h=loc
 restTick();splash();
 /* iOS: üst üste dokunmada yakınlaştırmayı engelle */
 let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<350&&!e.target.closest('input,textarea,select')){e.preventDefault()}lastTouch=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
-const APP_VER='2026.12.20-5';
+const APP_VER='2026.12.20-6';
 if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;if(!Object.keys(dirty).length)location.reload()})}
 /* yeni sürüm kontrolü: uygulama öne gelince sunucudaki sürüm farklıysa yenile */
 async function verCheck(){try{const t=await fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER&&!Object.keys(dirty).length){let k='';try{k=sessionStorage.getItem('herkul_rl')}catch(e){}if(k!==m[1]){try{sessionStorage.setItem('herkul_rl',m[1])}catch(e){}location.reload()}}}catch(e){}}
@@ -1465,5 +1476,208 @@ hot?.snapshot?.(()=>({tab:S.tab,date:S.date}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script>
+<style id="v6">
+/* ===== TEMA v6: tek sistem (taslaktaki tasarım) ===== */
+:root{--bg:#0A0A0B;--card:#141416;--card2:#1C1C1F;--line:#26262A;--soft:#1C1C1F;--mut:#8A8A93;--ink:#F4F4F5;--acc:#E5262D;--p:#F87171;--ok:#4ADE80;--glass:#141416;--gb:transparent}
+[hidden]{display:none!important}
+body{background:var(--bg)!important;color:var(--ink)}
+body::before,body::after{display:none!important;animation:none!important}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* üst kısım */
+header{background:rgba(10,10,11,.88)!important;border:0!important;position:sticky;top:0;z-index:4}
+header .wrap{padding-block:12px 10px!important;gap:10px}
+header h1{font-family:var(--fd);font-size:28px!important;font-weight:700;text-transform:uppercase;letter-spacing:-.01em;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.hbtns{display:flex;align-items:center;gap:8px;flex:none}
+.dchip{position:relative;display:flex!important;flex-direction:row;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:22px;background:var(--card2);color:var(--ink)!important;font-size:14px!important;font-weight:600;cursor:pointer}
+.dchip[hidden]{display:none!important}
+.dchip svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2}
+.dchip input{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:0;padding:0;border:0;cursor:pointer;color-scheme:dark}
+.tdy{height:44px;min-height:44px;border-radius:22px;padding:0 14px;background:var(--card2);color:var(--ink);font-size:14px!important}
+.gear{width:44px!important;height:44px!important;border-radius:22px!important;background:var(--card2)!important;color:#A1A1AA!important}
+.gear.on{color:var(--ink)!important}
+@media(min-width:900px){header{position:relative}}
+/* alt menü */
+nav{background:rgba(14,14,16,.94)!important;border-top:1px solid #1F1F23!important}
+nav a{color:#8A8A93!important;position:relative}
+nav a.on{color:var(--ink)!important}nav a.on svg{stroke:var(--ink)!important}
+nav a.on::before{content:"";position:absolute;top:0;left:50%;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:var(--acc)}
+@media(min-width:900px){nav{border-top:0!important;border-bottom:1px solid #1F1F23!important}nav a.on{box-shadow:none!important}nav a.on::before{top:auto;bottom:0}}
+/* kartlar ve yazı */
+.card,.exc,.mrow,.wstats,.chip,details.fold,.badge,.qf,.stat,.kv div,.m,.alts{background:var(--card)!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.card{border-radius:20px}
+.card .card,.card .m,.card .stat,.card .kv div,.card .exc,.card .wstats,.card .chip,.card .alts,.exc .alts{background:var(--card2)!important}
+h1,h2,h3{font-family:var(--fd)}
+h2{font-size:22px;text-transform:uppercase;letter-spacing:-.01em}
+h3{font-size:17px}
+.hh{font-size:26px!important;text-transform:uppercase}
+.lab,.sec-t h3,.seth span,.wstats small,.mb .r small,.stat small,.kv small,.m small{font-family:Inter,system-ui,sans-serif!important;text-transform:uppercase;letter-spacing:.08em!important;font-size:12px!important;font-weight:600!important;color:var(--mut)!important;opacity:1!important}
+.sec-t{margin:10px 2px 10px}.sec-t h3{font-family:var(--fd)!important;font-size:22px!important;font-weight:700!important;letter-spacing:-.01em!important;color:var(--ink)!important}.sec-t a,.sec-t .mut{color:#A1A1AA;font-size:14px}
+.mut{color:var(--mut)}
+.hero{background:none!important;border:0!important;padding:4px 0 6px!important}
+.main{padding-block:12px 28px!important}
+.top{display:grid;gap:12px;padding-top:4px}
+.stat,.kv div,.m{border-radius:20px!important}.kv div::before{display:none!important}
+.stat b,.kv b,.m b{font-family:var(--fd)}
+.note{background:var(--card2);border-radius:14px}
+td,th{border-bottom-color:#222226}
+/* butonlar */
+button{border-radius:22px}
+button.pri{background:var(--acc)!important;color:#fff!important;box-shadow:none!important;font-weight:700}
+button.ghost,.ghost2{border:0!important;background:var(--card2)!important;color:var(--ink)!important}
+.full{width:100%}
+.pill{background:var(--card2)!important;color:#D4D4D8!important;border:0!important}
+.pill.fire{color:#F5B547!important}
+.seg{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;background:var(--card)!important;border-radius:22px!important;padding:4px!important;gap:0!important;margin:6px 0 14px!important}
+.seg button{min-height:38px;border-radius:18px!important;background:none;color:#A1A1AA!important;font-weight:600;padding:0 8px}
+.seg button.on{background:var(--ink)!important;color:#0A0A0B!important}
+.wkbtns button.on{background:var(--ink)!important;color:#0A0A0B!important}
+details.fold{border-radius:20px!important}
+details.fold>summary{font-family:var(--fd);font-size:17px;font-weight:700}
+details.fold>summary::after{color:var(--mut)!important}
+.res{border:1.5px solid #3F3F46!important}
+.banner{background:#2A1416!important;border-bottom:0!important}
+#rest{background:rgba(20,20,22,.96)!important;border:1px solid #3F3F46!important}#rest .rbar{background:rgba(229,38,45,.16)!important}#rest .rl{color:#D4D4D8!important}
+/* hafta şeridi */
+.wstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0 0 4px}
+.wstrip button{height:64px;min-height:64px;padding:0;border-radius:16px;background:var(--card);color:#A1A1AA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.wstrip small{font-size:11px;font-weight:600}
+.wstrip b{font-family:var(--fd);font-size:18px;color:var(--ink);line-height:1.1}
+.wstrip i{width:5px;height:5px;border-radius:3px}
+.wstrip button.td b{color:#F87171}
+.wstrip button.on{background:var(--ink);color:#3F3F46}.wstrip button.on b{color:#0A0A0B}
+/* bugün */
+.tday-h h2{text-transform:uppercase;font-size:32px!important}
+.wcard{background:var(--card)!important;box-shadow:none!important;color:var(--ink)!important;border:0!important}
+.wcard::after{display:none!important}
+.wcard small{color:#A1A1AA;opacity:1}.wcard b{text-transform:uppercase!important}
+.wcard .go{background:var(--acc)!important}.wcard .go svg{stroke:#fff!important}
+.wcard.rest .go{background:var(--card2)!important}.wcard.rest .go svg{stroke:#A1A1AA!important}
+.mrow.next{box-shadow:inset 0 0 0 1.5px #3F3F46!important}
+.mrow.done{opacity:.7}
+.chk{border-color:#3F3F46!important}.chk.on{background:rgba(74,222,128,.14)!important;border-color:transparent!important}.chk.on svg{stroke:var(--ok)!important}
+.chip svg{stroke:#A1A1AA!important}.chip button{background:var(--card2)!important}
+.wteaser,.wbtn{background:var(--card)!important;border:0!important;color:var(--ink)!important}.wteaser span,.wteaser i{color:#F5B547!important}.wteaser small{color:#A1A1AA!important}
+.dial .dtr{stroke:#26262A}
+.ncard .nbig b{color:var(--ink)}
+/* antrenman */
+.whero{position:relative;height:300px;border-radius:24px;overflow:hidden;background:var(--card)}
+.whero.np{height:auto}
+.whero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.whero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,11,.12) 0%,rgba(10,10,11,.55) 45%,rgba(10,10,11,.96) 100%)}
+.whero.np::after{display:none}
+.wh-in{position:absolute;left:20px;right:20px;bottom:20px;z-index:1;display:flex;flex-direction:column;gap:8px}
+.whero.np .wh-in{position:relative;left:auto;right:auto;bottom:auto;padding:20px}
+.wh-in small{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#D4D4D8}
+.wh-in h2{font-size:40px;line-height:1;text-transform:uppercase}
+.wh-in p{margin:0;color:#D4D4D8;font-size:14px}.wh-in .wh-n{color:#A1A1AA;font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:600px){header .wrap:has(#tdy:not([hidden])) h1{font-size:22px!important}}
+@media(min-width:900px){.whero{height:360px}.wh-b,.rh-s,.h7-b{max-width:640px}}
+.wh-b{display:flex;gap:8px;margin-top:6px;align-items:center}
+.wh-b .pri{flex:1;height:52px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.wh-b .pri svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2}
+.wh-b .ghost2{height:52px;padding:0 16px}
+.whero:not(.np) .wh-b .ghost2{background:rgba(255,255,255,.14)!important}
+.hdone{color:var(--ok);font-weight:700}.hlive{color:var(--ink);font-weight:700}
+.exgrid{display:flex!important;flex-direction:column;gap:10px!important}
+.excard{flex-direction:row!important;align-items:center;gap:14px;padding:14px;border:0!important;border-radius:20px!important;background:var(--card)!important}
+.eximg{flex:0 0 64px;width:64px;height:64px;aspect-ratio:auto!important;border-radius:14px;overflow:hidden}
+.eximg img.b,.eximg .bmap,.eximg .n{display:none!important}
+.exbody{padding:0!important;gap:3px!important;flex:1;min-width:0}
+.exbody b{font-size:16px;font-weight:600}
+.exbody .sr{font-family:Inter,system-ui,sans-serif!important;font-size:13px!important;color:#A1A1AA!important;line-height:1.3!important}
+.exbody .kas{display:none}
+.exbody small{font-size:13px}
+.wk.live{box-shadow:inset 0 0 0 1.5px #3F3F46!important}
+.wtimer{color:var(--ink)!important}
+.wgo{box-shadow:none!important}
+.exn{color:var(--ink)!important}
+.exc{border-radius:16px}
+.set.done{background:none!important}
+.set.done .ok{background:var(--acc)!important;color:#fff!important}
+.set input{background:var(--card2)!important;border:0!important}
+.set.done input{background:var(--card2)!important}
+.set.wu .sn{background:none!important;color:#F5B547!important}
+.sug{background:rgba(74,222,128,.1)!important;color:#86EFAC!important}
+.prb{background:#F5B547!important;color:#0A0A0B!important}
+.ssl{color:#F87171!important;border-left-color:#3F3F46!important}
+.exbt button.on{background:var(--card2)!important;box-shadow:inset 0 0 0 1.5px #52525B}
+.kas span.p{background:rgba(229,38,45,.12)!important;color:#F87171!important}
+.bcbtn{background:var(--card2)!important;border:0!important;color:var(--ink)!important}
+.upl{color:var(--ink)!important;border-color:#3F3F46!important}
+.steps li::before{background:var(--card2)!important;color:var(--ink)!important}
+.plan h3,.bp-time{color:var(--ink)!important}
+/* beslenme */
+.nsum{padding:20px!important}
+.nsum-r{display:flex;gap:20px;align-items:center}
+.ring2{--rcol:var(--ink);flex:none;width:132px;height:132px;border-radius:50%;background:conic-gradient(var(--rcol) 0 var(--f),#26262A var(--f) 100%);display:grid;place-items:center}
+.ring2>div{width:112px;height:112px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring2 b{font-family:var(--fd);font-size:28px;line-height:1;font-weight:700}.ring2 b span{font-size:.5em}
+.ring2 small{font-size:12px;color:var(--mut);margin-top:4px}
+.mbars2{flex:1;display:grid;gap:12px;min-width:0}
+.mbars2 .r{display:flex;justify-content:space-between;gap:6px;font-size:13px;color:#A1A1AA}.mbars2 .r b{color:var(--ink);font-family:var(--fd);font-weight:600;white-space:nowrap}
+.mbars2 .bar{height:6px;margin-top:6px;background:#26262A}
+.nsum-c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.mini{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card2);border-radius:16px;padding:12px 14px}
+.mini small{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.mini b{font-family:var(--fd);font-size:18px}.mini b span{font-size:13px;color:var(--mut);font-weight:500}
+.wplus{width:44px;height:44px;min-height:44px;padding:0;border-radius:22px;background:var(--bg)!important;color:#60A5FA;font-size:22px;flex:none}
+.sec-t2{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 0}.sec-t2 h3{font-size:22px;text-transform:uppercase}.sec-t2 span{font-size:13px;color:var(--mut)}
+.meal.nx{padding:18px!important;box-shadow:inset 0 0 0 1.5px #3F3F46!important}
+.mx-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.mx-h .lab{color:var(--ink)!important}
+.meal.nx h3{font-size:22px;text-transform:uppercase;margin-top:10px;line-height:1.15}
+.mmac{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;font-weight:600}.mmac b{font-family:var(--fd)}.mmac .cp{color:#60A5FA}.mmac .cc{color:#F5B547}.mmac .cf{color:#A78BFA}.mmac .tl{color:var(--mut)}
+.mlist{margin-top:12px}.mlist div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #222226;font-size:14px}.mlist span:last-child{color:#A1A1AA;text-align:right;white-space:nowrap}
+.mx-b{display:flex;gap:8px;margin-top:14px}.mx-b button{flex:1;height:48px}
+details.meal{background:var(--card);border-radius:20px;padding:0 16px}
+details.meal>summary{list-style:none;display:flex;align-items:center;gap:14px;padding:14px 0;cursor:pointer;min-height:44px}
+details.meal>summary::-webkit-details-marker{display:none}
+.mck{flex:none;width:32px;height:32px;border-radius:16px;border:1.5px solid #3F3F46;display:grid;place-items:center;color:var(--ok)}
+details.meal.done .mck{border:0;background:rgba(74,222,128,.14)}
+.mck svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.mt{flex:1;display:grid;min-width:0}.mt small{font-size:12px;color:var(--mut)}.mt b{font-size:15px;font-weight:600}
+details.meal.done .mt b{color:#A1A1AA}
+.mk{font-family:var(--fd);font-size:13px;color:#A1A1AA;white-space:nowrap}
+.mbody{padding-bottom:16px}
+details.bp{margin-top:10px}details.bp summary{color:#A1A1AA;font-weight:600}
+tr.got td{opacity:.45}.shk input{accent-color:#F4F4F5!important}
+/* sağlık */
+.rhero{border-radius:24px;padding:22px 20px;background:var(--card);background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--rc) 16%,transparent),var(--card) 60%)}
+.rh-t{display:flex;align-items:center;gap:20px}
+.ring2.lg{width:128px;height:128px}.ring2.lg>div{width:108px;height:108px;background:#17171A}.ring2.lg b{font-size:38px}
+.ring2.lg small{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.rh-t h2{font-size:22px;line-height:1.1}.rh-t p{margin:8px 0 0;font-size:14px;line-height:1.45;color:#A1A1AA}
+.rh-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.rh-s div{background:rgba(255,255,255,.04);border-radius:14px;padding:10px 12px}
+.rh-s small{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rh-s b{font-family:var(--fd);font-size:20px}.rh-s b span{font-size:12px;color:var(--mut);font-weight:500}
+.rh-p{margin:12px 0 0;font-size:12px;color:var(--mut)}
+.slp-h,.wc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.big2{display:block;font-family:var(--fd);font-size:34px;font-weight:700;line-height:1;margin-top:8px}.big2 span{font-size:.5em;color:var(--mut)}
+.slp-r{display:grid;justify-items:end;gap:4px;font-size:14px;color:#A1A1AA;text-align:right}.slp-r .ok{color:var(--ok);font-weight:600;font-size:13px}
+.stg{height:14px!important;border-radius:7px!important;gap:2px;margin-top:18px!important;overflow:hidden}
+.leg{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;margin-top:12px}
+.leg span{display:grid;gap:3px}.leg em{font-style:normal;font-size:12px;color:#A1A1AA;display:flex;align-items:center;gap:6px}.leg i{width:8px!important;height:8px!important;margin:0!important}.leg b{font-family:var(--fd);font-size:15px;font-weight:600;color:var(--ink)}
+.h7-h{display:flex;justify-content:space-between;align-items:baseline}
+.h7-b{display:flex;align-items:flex-end;gap:10px;height:120px;margin-top:16px}
+.h7-b>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.h7-b span{font-family:var(--fd);font-size:11px;color:var(--mut)}.h7-b span.cur{color:var(--ink)}
+.h7-b i{width:100%;border-radius:6px;background:#2E2E33}.h7-b i.cur{background:var(--rc,#F5B547)}
+.h7-b small{font-size:11px;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border-radius:20px;padding:16px}
+.tile small{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.tile b{display:block;font-family:var(--fd);font-size:24px;font-weight:700;margin-top:8px}
+.tile span{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+@media(min-width:900px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.up{color:var(--ok)}.down{color:#F87171}
+/* ilerleme */
+.dtag{font-size:13px;font-weight:700;padding:6px 10px;border-radius:12px;background:var(--card2);color:#D4D4D8;white-space:nowrap}
+.eta{background:var(--card2)!important;border:0!important;border-radius:16px!important}.eta small{color:var(--mut)!important}
+.badge.on{background:var(--card2)!important;box-shadow:inset 0 0 0 1.5px rgba(245,181,71,.45)!important}
+.water span.on{background:#60A5FA;border-color:#60A5FA}
+td.dn{color:#F87171}
+@media(max-width:380px){header h1{font-size:26px!important}.ring2{width:116px;height:116px}.ring2>div{width:98px;height:98px}.nsum-r,.rh-t{gap:14px}}
+
+</style>
 </body>
 </html>
