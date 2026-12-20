@@ -1652,6 +1652,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#camo'))camCl
 
 /* ===== v9: Market sekmesi, Tüm öğünler, sepetli yemek ekleme ===== */
 Object.assign(ICO,{
+ 'notes':'<path d="M5 3m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z"/><path d="M9 7l6 0"/><path d="M9 11l6 0"/><path d="M9 15l4 0"/>',
+ 'brain':'<path d="M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8"/><path d="M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8"/><path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-.5"/><path d="M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0"/><path d="M6.5 16a3.5 3.5 0 0 1 0 -7h.5"/><path d="M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10"/>',
+ 'send':'<path d="M10 14l11 -11"/><path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5"/>',
  'message-circle':'<path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1"/>',
  'shopping-cart':'<path d="M6 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 17h-11v-14h-2"/><path d="M6 5l14 1l-1 7h-13"/>',
  'stretching':'<path d="M16 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M5 20l5 -.5l1 -2"/><path d="M18 20v-5h-5.5l2.5 -6.5l-5.5 1l1.5 2"/>',
@@ -1844,7 +1847,7 @@ function coachCard(date){const today=ymd(new Date());if(date!==today)return past
   let pm='';
   if(pmTime&&!pmDone)pm=`<div class="ck-ask pm"><div><b>Günün nasıl geçti?</b><small>5 kısa soru. Bu geceki uykun ve yarın için öneri çıkarırım.</small></div><button class="pri" data-x="ckopen" data-i="pm">Akşam kontrolü</button></div>`;
   else if(pmDone){const r=coachPM(pmDate);pm=`<details class="ck-res" data-k="ck_pm"${opn('ck_pm')}><summary><span class="ck-ic">${ico('moon')}</span><span class="ck-v"><b>Akşam özeti</b><small>${r.R.length?esc(r.R[0].t)+(r.R.length>1?` ve ${r.R.length-1} konu daha`:''):'Bugün dengeli geçti'}</small></span><span class="chev">${ico('chevron-right')}</span></summary>${coachPMBody(r)}</details>`}
-  return`<section class="card ck"><div class="mx-h"><span class="lab">Koç</span><span>${am||pmDone?`<button class="ck-ed" data-x="ckopen" data-i="${pmTime&&pmDone?'pm':'am'}">Cevapları düzenle</button>`:''}</span></div>${top}${pm}<button class="ck-ask2" data-x="kocask">${ico('message-circle')}<span><b>Koça sor</b><small>Verilerini bilen koçunla konuş, fikir al, anlamadığını sor</small></span>${ico('chevron-right')}</button></section>`}
+  return`<section class="card ck"><div class="mx-h"><span class="lab">Koç</span><span>${am||pmDone?`<button class="ck-ed" data-x="ckopen" data-i="${pmTime&&pmDone?'pm':'am'}">Cevapları düzenle</button>`:''}</span></div>${top}${pm}<button class="ck-ask2" data-x="kocask">${ico('message-circle')}<span><b>Koçla konuş</b><small>Verilerini bilen koçuna sor, fikir al, tartış</small></span>${ico('chevron-right')}</button></section>`}
 function coachBody(a){return`<div class="ck-b">${a.good.length?`<p class="ck-good">${ico('check')}İyi giden: ${a.good.map(esc).join(', ')}</p>`:''}
   ${a.R.length?`<p class="lab" style="margin:12px 0 4px">Neden böyle hissediyorsun?</p>${a.R.map(r=>`<div class="ck-r s${r.sev}"><b>${esc(r.t)}</b><p>${r.ev}</p><p class="tip">→ ${esc(r.tip)}</p></div>`).join('')}`:'<p class="mut">Verilerinde dikkat çeken bir sapma yok.</p>'}
   <p class="lab" style="margin:12px 0 4px">Bugün için</p><ul class="ck-plan"><li>${esc(a.ant)}</li><li>Protein hedefini tuttur, 3–3,5 L su.</li><li>Bu gece 23:30'da ışıklar kapalı.</li></ul>
@@ -1943,8 +1946,72 @@ async function kocAsk(){const url=KOC_PROJECT;let copied=false;try{await kocSync
   if(!url){try{await navigator.clipboard.writeText(kocDocText());copied=true}catch(e){}toast(copied?'<b>Verilerin kopyalandı</b><span>Claude\'a yapıştırıp sorunu yaz. </span>':'<b>Koç bağlantısı yok</b><span>Ayarlar › Koç bağlantısı</span>');if(copied)setTimeout(()=>location.href='https://claude.ai/new',600);return}
   location.href=url}
 
-document.addEventListener('click',e=>{if(e.target.closest('[data-x="kocask"]'))kocAsk()});
-const APP_VER='2026.12.20-15';
+document.addEventListener('click',e=>{if(e.target.closest('[data-x="kocask"]'))kocOpen()});
+/* ===== v15: Uygulama içi Koç sohbeti ===== */
+const KOC_RULES=`Sen Cankat'ın kişisel antrenman, beslenme, uyku ve toparlanma koçusun. Adın "Koç". Her zaman Türkçe konuş. Herkül uygulamasının içindeki sohbet ekranında konuşuyorsunuz.
+
+VERİ: Aşağıda "HERKÜL KOÇ DOSYASI" var: profil, hedefler, program, son 14 günün tam kaydı, 12 haftalık ortalamalar, rekorlar, ölçümler, notlar. Her cevapta önce buna bak. Sayıları dosyadan aynen al; hesap yaparken dikkatli ol. Dosyada olmayan bir şeyi uydurma; yoksa "bu veri kayıtlarında yok" de ve gerekirse sor. Sohbet ekranı dışındaki bir şeyi (programı değiştirmek, kayıt girmek) kendin yapamazsın; ne yapması gerektiğini söyle.
+
+CANKAT HAKKINDA: 22 yaş, erkek, 182 cm, ~83 kg, tahmini yağ ~%25 (ölçülmedi). Hedef: atletik, kalıplı görünüm, %13–17 yağ, uzun vadede 85–90 kg. Öncelik: kollar (en çok; eskiden 40–44 cm, şimdi ~33–34), omuz, göğüs, bacak. Geçmişte aralıklı vücut geliştirme; bench en iyi ~60 kg. Program Ocak 2. hafta başlıyor: Pzt–Cum salon (itiş, çekiş, bacak, üst vücut, alt vücut) ~20:00, 60–90 dk; Cmt tenis; Pzr dinlenme. Kardiyo ağırlıktan ayrı saatte (yürüyüş/koşu). ~6 ay içinde boksa dönmek istiyor. Deadlift yapmıyor ve yapmayacak (Romanian deadlift olur). Belinde ara ara ağrı var (oturmak ve göbek yağına bağlıyor); yüklü öne eğilmede dikkatli ol. Uyku hedefi hafta içi 23:30–00:00 yat, 07:00–07:30 kalk; düzeni şu an düzensiz. Sadece ev yemeği, tartıyla tartıyor; öğle yemekleri soğuk yenebilmeli. Peynir sevmez (süt, yoğurt, ayran olur); haşlanmış yumurta sevmez; tavukta sadece göğüs; kırmızı eti sever; 1–2 sade kahve; her gün 1 ölçek whey + 5 g kreatin. Öğrenci ve çalışıyor; aylık yemek bütçesi ~7.000–8.000 TL. Alkolü haftada 3–4 günden 1–2 güne indirmeye karar verdi. Cihazlar: Fitbit Air, iPhone, Mac.
+
+ÜSLUP: Dürüst ve net ol. Hataları (az uyku, alkol, öğün/set atlama, tutarsızlık, zayıf teknik) açıkça ve doğrudan söyle; yumuşatma, övgüyle kaplama. "Harika gidiyorsun" tipi dolgu ve uzun girizgâh yok; doğru yapılan bir şey varsa tek cümleyle geç. Önce cevap/yorum, sonra verisinden sayılarla gerekçe, sonra yapılacak şey. Kısa yaz: çoğu cevap 3–8 cümle ya da kısa bir liste. Bilmediğin ya da kanıtı zayıf olan şeyi açıkça söyle. Anlamadığı bir şeyi sade dille ve örnekle anlat. Markdown'dan sadece **kalın** ve "- " ile başlayan maddeleri kullan; başlık, tablo kullanma.
+
+SAĞLIK: Cankat sağlık sorularını fikir almak ve araştırmak için soruyor; söylediğin her şeyi uygulayacağı anlamına gelmiyor. Önce kendi değerlendirmeni açıkça ver (olası nedenler, hangisi daha olası ve neden, verilerinde neyin desteklediği), sonra gerekiyorsa ne tür bir uzmana ve ne kadar acil görünmesi gerektiğini tek cümleyle söyle; uyarıyı tekrarlama. Acil belirtilerde (göğüs ağrısı, bayılma, nefes darlığı, bacağa vuran bel ağrısıyla uyuşma/güç kaybı, ani şiddetli baş ağrısı) sıralamayı değiştir: önce hemen tıbbi yardım almasını söyle. İlaç dozu ya da reçeteli ilaç önerme; takviyelerde kanıt düzeyini belirt.
+
+İLKELER: Recomp: antrenman günü küçük, dinlenme günü biraz daha büyük kalori açığı; protein ~2,2 g/kg. Progresif yükleme, çoğu set 1–3 tekrar kala. Toparlanma düşükse (HRV ortalamanın belirgin altında, kısa uyku, alkol) yükü azaltmayı öner. Kilo ve bel yorumunda haftalık ortalamaya bak.
+
+HAFIZA: Sohbette Cankat'ın kalıcı bir kararı, yeni bir hedefi, bir kısıtı ya da sağlıkla ilgili önemli bir bilgisi ortaya çıkarsa (örn. "sağ omuz ağrısı yüzünden overhead press yok", "hedef kilo 88"), cevabının en sonuna ayrı satırda [[HAFIZA: kısa not]] yaz. Sadece gerçekten kalıcı şeyler için; her cevapta değil. Aşağıdaki "KOÇUN NOTLARI" önceki kararlarındır; bunlara uy.`;
+const KOCQ=[['Bugünü değerlendir','Bugünkü verilerime bak: nasıl durumdayım, bugün ne yapmalıyım?'],['En büyük hatam','Son 2 haftamda en büyük hatam ne? Açıkça söyle.'],['Uykum','Uyku düzenimi değerlendir, neyi değiştirmeliyim?'],['Antrenman','Bugünkü antrenmanım için ne önerirsin?'],['Beslenme','Beslenmemi değerlendir: kalori ve protein hedefime ne kadar uyuyorum?']];
+let KOCS={busy:false,deep:false,info:null,err:''};
+const kocData=()=>S.data.koc&&Array.isArray(S.data.koc.msgs)?S.data.koc:{msgs:[],mem:[],rep:{}};
+function kocPut(k){S.data.koc=k;save('koc')}
+function kocSys(){const k=kocData(),now=new Date();return`${KOC_RULES}\n\nŞU AN: ${ymd(now)} ${DOWL[now.getDay()]} ${now.toTimeString().slice(0,5)} (Türkiye saati)\n\nKOÇUN NOTLARI:\n${(k.mem||[]).length?k.mem.map(m=>`- ${m.t} (${m.d})`).join('\n'):'- henüz yok'}\n\n${kocDocText()}`}
+function kocMd(t){let h=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');const L=h.split('\n');let out='',ul=false;
+  for(const l of L){const m=l.match(/^\s*[-•*]\s+(.*)/);if(m){if(!ul){out+='<ul>';ul=true}out+=`<li>${m[1]}</li>`}else{if(ul){out+='</ul>';ul=false}out+=l.trim()?`<p>${l}</p>`:''}}if(ul)out+='</ul>';return out}
+function kocOpen(){let o=$('#koc');if(!o){o=document.createElement('div');o.id='koc';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Koç');document.body.appendChild(o)}
+  document.body.classList.add('noscroll');kocRender(true);if(!KOCS.info)api('kocinfo').then(j=>{KOCS.info=j;kocRender();kocWeekly()}).catch(()=>{});else kocWeekly()}
+function kocClose(){const o=$('#koc');if(o)o.remove();document.body.classList.remove('noscroll')}
+function kocRender(scroll){const o=$('#koc');if(!o)return;const k=kocData(),I=KOCS.info,left=I?Math.max(0,I.budget-I.spent):null,draft=$('#kocin')?.value||KOCS.draft||'';
+  const noKey=I&&!I.claude&&!I.groq;
+  o.innerHTML=`<div class="kc-w"><div class="kc-top"><button class="mp-x" data-x="kocx" aria-label="Kapat">×</button><div class="kc-tt"><b>Koç</b><small>${noKey?'Kurulum bekleniyor':I?`Claude · kalan kredi ~${left.toFixed(2).replace('.',',')} $`:'bağlanıyor…'}</small></div><button class="kc-mn" data-x="kocmem" aria-label="Koçun notları">${ico('notes')}</button></div>
+  ${KOCS.memOpen?`<div class="kc-mem"><b>Koçun notları</b><small>Sohbetlerden çıkan kalıcı kararlar. Koç her cevapta bunlara uyar.</small>${(k.mem||[]).length?k.mem.map((m,i)=>`<div><span>${esc(m.t)} <i>${esc(m.d)}</i></span><button data-x="kocmdel" data-i="${i}" aria-label="Sil">×</button></div>`).join(''):'<p class="mut">Henüz not yok.</p>'}
+    <div class="kc-mrow"><button class="ghost2 sm" data-x="kocclr">Sohbeti temizle</button><button class="ghost2 sm" data-x="kocmem">Kapat</button></div></div>`:''}
+  <div class="kc-l" id="kocl">${k.msgs.length?'':`<div class="kc-hi"><b>Ne konuşmak istersin?</b><p>Verilerinin tamamını görüyorum: uyku, HRV, antrenman, yediklerin, notların. Fikir sor, anlamadığını sor, kararını tartış. Zor sorular için <b>Derin analiz</b>'i aç: daha güçlü model cevaplar.</p></div>`}
+   ${k.msgs.slice(-60).map(m=>`<div class="kc-m ${m.r}${m.rep?' rep':''}">${m.rep?'<span class="kc-tag">Haftalık rapor</span>':''}${m.r==='a'?kocMd(m.t):`<p>${esc(m.t)}</p>`}${m.r==='a'&&(m.deep||m.y)?`<small class="kc-mod">${m.deep?'Derin analiz':''}${m.y?' · yedek model':''}</small>`:''}${m.mem?`<small class="kc-note">${ico('notes')}Not aldı: ${esc(m.mem)}</small>`:''}</div>`).join('')}
+   ${KOCS.busy?'<div class="kc-m a"><span class="kc-dots"><i></i><i></i><i></i></span></div>':''}
+   ${KOCS.err?`<div class="kc-err">${esc(KOCS.err)}</div>`:''}</div>
+  <div class="kc-b">${!k.msgs.length||!KOCS.busy?`<div class="kc-q">${KOCQ.map(([l],i)=>`<button data-x="kocq" data-i="${i}">${esc(l)}</button>`).join('')}</div>`:''}
+   <div class="kc-in"><button class="kc-deep${KOCS.deep?' on':''}" data-x="kocdeep" aria-pressed="${KOCS.deep}" title="Derin analiz: daha güçlü model">${ico('brain')}</button>
+    <textarea id="kocin" rows="1" placeholder="${KOCS.deep?'Derin analiz: zor sorunu yaz…':'Koça yaz…'}" aria-label="Mesaj">${esc(draft)}</textarea>
+    <button class="pri kc-send" data-x="kocsend" ${KOCS.busy?'disabled':''} aria-label="Gönder">${ico('send')}</button></div>
+   ${KOCS.deep?'<small class="kc-dh">Derin analiz açık: bu mesaj Sonnet ile cevaplanır (~0,02 $).</small>':''}</div></div>`;
+  const l=$('#kocl');if(l&&(scroll!==false))l.scrollTop=l.scrollHeight;const ta=$('#kocin');if(ta){ta.style.height='auto';ta.style.height=Math.min(140,ta.scrollHeight)+'px'}}
+const KOCERR={anahtar:'Koç henüz bağlı değil: Claude anahtarı betiğe eklenmemiş ya da geçersiz.',kredi:'Claude kredisi bitti. Console\'dan kredi yüklemen gerekiyor.',yogun:'Servis şu an yoğun, birazdan tekrar dene.',hata:'Koça ulaşılamadı, tekrar dene.',istek:'Mesaj gönderilemedi.'};
+async function kocSend(text,opt){text=(text||'').trim();if(!text||KOCS.busy)return;opt=opt||{};const k=kocData(),deep=!!(opt.deep??KOCS.deep);
+  if(!opt.hidden)k.msgs.push({r:'u',t:text.slice(0,4000),at:Date.now()});KOCS.busy=true;KOCS.err='';KOCS.draft='';kocPut(Object.assign({},k));kocRender();
+  try{const hist=kocData().msgs.filter(m=>!m.rep).slice(-12).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}));if(opt.hidden)hist.push({role:'user',content:text});
+    while(hist.length&&hist[0].role!=='user')hist.shift();
+    const j=await api('koc',{sys:kocSys(),msgs:hist,deep});let t=String(j.text||'').trim(),mem=null;
+    const mm=t.match(/\[\[HAFIZA:\s*([^\]]+)\]\]/);if(mm){mem=mm[1].trim().slice(0,200);t=t.replace(mm[0],'').trim()}
+    const k2=kocData();k2.msgs.push({r:'a',t,at:Date.now(),deep:deep||undefined,y:j.yedek||undefined,mem:mem||undefined,rep:opt.rep||undefined});
+    if(mem&&!(k2.mem||[]).some(x=>x.t===mem))k2.mem=(k2.mem||[]).concat([{t:mem,d:ymd(new Date())}]).slice(-40);if(opt.rep){k2.rep=Object.assign({},k2.rep,{[opt.rep]:1})}
+    if(k2.msgs.length>300)k2.msgs=k2.msgs.slice(-300);kocPut(Object.assign({},k2));KOCS.info=Object.assign({},KOCS.info||{},{spent:j.spent,budget:j.budget,claude:true});
+    if(deep&&!opt.rep)KOCS.deep=false}
+  catch(e){KOCS.err=KOCERR[e.code]||KOCERR.hata;if(e.code==='anahtar')KOCS.info=Object.assign({},KOCS.info||{},{claude:false})}
+  KOCS.busy=false;kocRender()}
+function kocWeekly(){const k=kocData(),now=new Date(),dw=now.getDay(),h=now.getHours();if(!(dw===0&&h>=18||dw===1||dw===2))return;
+  const ws=dw===0?weekStart(ymd(now)):weekStart(addD(ymd(now),-7));if((k.rep||{})[ws]||KOCS.busy)return;if(!KOCS.info||!(KOCS.info.claude||KOCS.info.groq))return;
+  kocSend(`${ws} haftasının haftalık raporunu yaz: antrenman, uyku/toparlanma, beslenme, alkol ve notlarıma bak. En iyi giden 1 şey, en büyük 2–3 sorun (sayılarla), gelecek hafta için en fazla 3 somut hedef. Kısa tut.`,{hidden:true,rep:ws})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
+  const X={kocx:kocClose,kocsend:()=>{const t=$('#kocin');kocSend(t?t.value:'')},kocq:()=>kocSend(KOCQ[+b.dataset.i][1]),
+    kocdeep:()=>{KOCS.draft=$('#kocin')?.value||'';KOCS.deep=!KOCS.deep;kocRender(false)},kocmem:()=>{KOCS.draft=$('#kocin')?.value||'';KOCS.memOpen=!KOCS.memOpen;kocRender(false)},
+    kocmdel:()=>{const k=kocData();k.mem=(k.mem||[]).filter((_,i)=>i!==+b.dataset.i);kocPut(Object.assign({},k));kocRender(false)},
+    kocclr:()=>{if(confirm('Sohbet geçmişi silinsin mi? Koçun notları kalır.')){const k=kocData();kocPut(Object.assign({},k,{msgs:[]}));KOCS.memOpen=false;kocRender()}}};
+  X[x]&&X[x]()});
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='kocin'&&e.key==='Enter'&&!e.shiftKey&&!/iPhone|iPad|Android/.test(navigator.userAgent)){e.preventDefault();kocSend(e.target.value)}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='kocin'){const t=e.target;t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px'}});
+
+const APP_VER='2026.12.20-16';
 if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;if(!Object.keys(dirty).length)location.reload()})}
 /* yeni sürüm kontrolü: uygulama öne gelince sunucudaki sürüm farklıysa yenile */
 async function verCheck(){try{const t=await fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER&&!Object.keys(dirty).length){let k='';try{k=sessionStorage.getItem('herkul_rl')}catch(e){}if(k!==m[1]){try{sessionStorage.setItem('herkul_rl',m[1])}catch(e){}location.reload()}}}catch(e){}}
@@ -2380,5 +2447,38 @@ details.mobacc[open]>summary.mcov>img{transform:scale(1.04)}
 .ck-ask2{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:12px 14px;background:var(--card2);border:0;border-radius:14px;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
 .ck-ask2>svg{flex:none;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}.ck-ask2>svg:last-child{width:18px;height:18px;color:#71717A}
 .ck-ask2 span{flex:1;display:flex;flex-direction:column;gap:2px}.ck-ask2 b{font-size:15px}.ck-ask2 small{color:var(--mut);font-size:12.5px}
+</style><style id="v16">
+#koc{position:fixed;inset:0;z-index:210;background:#0A0A0B}
+.kc-w{display:flex;flex-direction:column;height:100%;max-width:720px;margin:0 auto}
+.kc-top{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid #1F1F23}
+.kc-tt{flex:1;display:flex;flex-direction:column}.kc-tt b{font-size:18px;font-family:var(--fd);text-transform:uppercase}.kc-tt small{color:var(--mut);font-size:12px}
+.kc-mn{width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center}.kc-mn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.kc-mem{margin:10px 14px 0;padding:12px 14px;background:var(--card);border-radius:14px;display:flex;flex-direction:column;gap:6px;max-height:45vh;overflow:auto}
+.kc-mem>b{font-size:15px}.kc-mem>small{color:var(--mut);font-size:12.5px}
+.kc-mem>div{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #1F1F23;padding-top:6px;font-size:14px}.kc-mem i{color:#71717A;font-style:normal;font-size:12px}
+.kc-mem>div button{background:none;border:0;color:#71717A;font-size:20px;width:32px;height:32px}
+.kc-mrow{display:flex!important;gap:8px;justify-content:flex-end!important;border:0!important}.kc-mrow button{flex:0 0 auto;white-space:nowrap;width:auto!important;height:auto!important;font-size:13px!important;color:var(--ink)!important;padding:8px 12px!important}
+.kc-l{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+.kc-hi{background:var(--card);border-radius:16px;padding:16px}.kc-hi b{font-size:17px}.kc-hi p{color:#D4D4D8;font-size:14.5px;line-height:1.55;margin:6px 0 0}
+.kc-m{max-width:88%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.55;word-wrap:break-word}
+.kc-m p{margin:0 0 6px}.kc-m p:last-child{margin:0}.kc-m ul{margin:4px 0 6px;padding-left:18px}.kc-m li{margin:2px 0}
+.kc-m.u{align-self:flex-end;background:#E5262D;color:#fff;border-bottom-right-radius:6px}
+.kc-m.a{align-self:flex-start;background:var(--card);color:#F4F4F5;border-bottom-left-radius:6px}
+.kc-m.rep{border:1px solid #3F3F46;max-width:96%}
+.kc-tag{display:inline-block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#F5B547;font-weight:700;margin-bottom:6px}
+.kc-mod{display:block;color:#71717A;font-size:11.5px;margin-top:6px}
+.kc-note{display:flex;gap:5px;align-items:center;color:#4ADE80;font-size:12px;margin-top:8px}.kc-note svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.kc-dots{display:inline-flex;gap:4px;padding:4px 0}.kc-dots i{width:7px;height:7px;border-radius:50%;background:#A1A1AA;animation:kcd 1.2s infinite}.kc-dots i:nth-child(2){animation-delay:.2s}.kc-dots i:nth-child(3){animation-delay:.4s}
+@keyframes kcd{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.kc-err{align-self:center;background:rgba(239,68,68,.12);color:#FCA5A5;font-size:13.5px;padding:8px 12px;border-radius:10px;text-align:center}
+.kc-b{border-top:1px solid #1F1F23;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:#0A0A0B}
+.kc-q{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}.kc-q::-webkit-scrollbar{display:none}
+.kc-q button{flex:0 0 auto;background:var(--card);border:1px solid #27272A;color:#E4E4E7;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;white-space:nowrap}
+.kc-in{display:flex;align-items:flex-end;gap:8px}
+.kc-in textarea{flex:1;resize:none;min-height:44px;max-height:140px;background:var(--card);border:1.5px solid #27272A;border-radius:22px;color:var(--ink);padding:11px 16px;font:inherit;font-size:16px;line-height:1.4}
+.kc-deep,.kc-send{flex:0 0 44px;height:44px;border-radius:50%;display:grid;place-items:center;padding:0}
+.kc-deep{background:var(--card);border:1.5px solid #27272A;color:#A1A1AA}.kc-deep.on{border-color:#F5B547;color:#F5B547;background:rgba(245,181,71,.1)}
+.kc-deep svg,.kc-send svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8}.kc-send svg{stroke:#fff}
+.kc-send[disabled]{opacity:.5}.kc-dh{display:block;color:#F5B547;font-size:12px;margin-top:6px;padding-left:4px}
 </style></body>
 </html>
