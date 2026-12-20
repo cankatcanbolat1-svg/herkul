@@ -715,7 +715,7 @@ function barcodeStop(){try{BC&&BC.stop()}catch(e){}BC=null;const v=$('#bcv');if(
 function barcodeClose(){barcodeStop();const o=$('#bco');if(o)o.remove()}
 async function barcodeLookup(code){code=String(code||'').replace(/\D/g,'');const r=$('#bcr');if(!code||!r)return;r.innerHTML='<p class="mut">Aranıyor…</p>';
   try{const j=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_tr,brands,nutriments,serving_quantity`).then(x=>x.json());
-    const p=j.product;if(!p||j.status===0){r.innerHTML=`<p class="mut">${esc(code)} bulunamadı. Etiketteki değerleri "Listeden veya elle ekle" bölümünden girebilirsin.</p>`;return}
+    const p=j.product;if(!p||j.status===0){r.innerHTML=`<p class="mut">${esc(code)} bulunamadı. Etiketteki değerleri Yemek ekle ekranındaki "Elle gir" ile girebilirsin.</p>`;return}
     const nu=p.nutriments||{},k=num(nu['energy-kcal_100g'])||r0(num(nu.energy_100g)/4.184),pr=num(nu.proteins_100g),c=num(nu.carbohydrates_100g),f=num(nu.fat_100g),name=(p.product_name_tr||p.product_name||'Ürün')+(p.brands?' · '+p.brands.split(',')[0]:'');
     BCP={name,k,pr,c,f};r.innerHTML=`<div class="card" style="margin-top:10px"><b>${esc(name)}</b><p class="mut" style="margin:4px 0 8px">100 g: ${r0(k)} kcal · P ${r1(pr)} · K ${r1(c)} · Y ${r1(f)}</p><div class="f2"><label>Gram<input id="bcg" type="number" inputmode="decimal" value="${num(p.serving_quantity)||100}"></label><label>Öğün<select id="bcmeal">${MEALS.map(([a,l])=>`<option value="${a}">${l}</option>`).join('')}</select></label></div><button class="pri" data-a="bcadd" style="margin-top:10px;width:100%">Günlüğe ekle</button></div>`}
   catch(e){r.innerHTML='<p class="mut">Bağlantı hatası, tekrar dene.</p>'}}
@@ -1759,7 +1759,7 @@ document.addEventListener('toggle',e=>{const t=e.target;if(t.tagName==='DETAILS'
 document.addEventListener('click',e=>{const b=e.target.closest('[data-x="mskip"]');if(!b)return;const k=b.dataset.i,was=!!(day(S.date).skip||{})[k];
   OPEN['ml_'+k]=false;upd(S.date,d=>{d.skip=Object.assign({},d.skip||{});if(was)delete d.skip[k];else d.skip[k]=1});
   if(!was){addOpen(k);toast('<b>Öğün atlandı</b><span>Yediğini ekle, kalorisi günün toplamına işlensin</span>')}});
-const APP_VER='2026.12.20-10';
+const APP_VER='2026.12.20-11';
 if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;if(!Object.keys(dirty).length)location.reload()})}
 /* yeni sürüm kontrolü: uygulama öne gelince sunucudaki sürüm farklıysa yenile */
 async function verCheck(){try{const t=await fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER&&!Object.keys(dirty).length){let k='';try{k=sessionStorage.getItem('herkul_rl')}catch(e){}if(k!==m[1]){try{sessionStorage.setItem('herkul_rl',m[1])}catch(e){}location.reload()}}}catch(e){}}
