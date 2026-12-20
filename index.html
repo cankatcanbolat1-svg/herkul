@@ -1006,6 +1006,7 @@ function vBugun(){
     </div>
   </div></section>
   <div class="wrap main"><div class="tgrid"><div class="grid">
+    ${coachCard(S.date)}
     <div class="card ncard"><div class="nhead"><span class="lab">Beslenme</span><span class="nbig"><b>${left>=0?cnt(left):'+'+cnt(-left)}</b> ${left>=0?'kcal kaldı':'kcal fazla'}</span></div><div class="ringc">
       <div class="mbars">${[['Kalori',x.kcal,kT,'','#e10600'],['Protein',x.p,pT,' g','#f2f2f2'],['Karbonhidrat',x.c,P?P.c:t.c,' g','#8c8c8c'],['Yağ',x.f,P?P.f:t.f,' g','#5e5e5e']].map(([n,v,g,u,c])=>`<div class="mb"><div class="r"><small>${n}</small><span>${r0(v).toLocaleString('tr-TR')} / ${r0(g).toLocaleString('tr-TR')}${u}</span></div>${bar(v,g,c)}</div>`).join('')}</div></div>
       <div class="chips"><span class="chip">${ico('droplet')}${(num(d.water)/1000).toFixed(2).replace('.',',')} / ${(s.waterT/1000).toFixed(1).replace('.',',')} L<button data-a="w+" aria-label="250 ml su ekle">+250</button></span>
@@ -1230,7 +1231,7 @@ function vAyarlar(){
 function render(){
   renderNav();
   if(!KEY){$('#app').innerHTML=vConnect();renderBanner();return}
-  const v={saglik:vSaglik,mobilite:()=>vMobilite(),market:()=>vMarket(),beslenme:()=>(S.bsub==='all'?bseg()+vTumOgun():vBeslenme()),plan:()=>setSeg()+vPlan(),bugun:vBugun,antrenman:vAntrenman,hafta:vHafta,ilerleme:vIlerleme,ayarlar:vAyarlar}[S.tab]||vBugun;
+  const v={saglik:()=>vSaglik()+coachSaglik(),mobilite:()=>vMobilite(),market:()=>vMarket(),beslenme:()=>(S.bsub==='all'?bseg()+vTumOgun():vBeslenme()),plan:()=>setSeg()+vPlan(),bugun:vBugun,antrenman:vAntrenman,hafta:vHafta,ilerleme:vIlerleme,ayarlar:vAyarlar}[S.tab]||vBugun;
   ANIM=S.tab!==lastTab||firstPaint;lastTab=S.tab;
   const y=scrollY;$('#app').innerHTML=v();scrollTo(0,y);
   if(ANIM){firstPaint=false;runCounts();$('#app').classList.remove('enter');void $('#app').offsetWidth;$('#app').classList.add('enter')}
@@ -1762,7 +1763,135 @@ document.addEventListener('toggle',e=>{const t=e.target;if(t.tagName==='DETAILS'
 document.addEventListener('click',e=>{const b=e.target.closest('[data-x="mskip"]');if(!b)return;const k=b.dataset.i,was=!!(day(S.date).skip||{})[k];
   OPEN['ml_'+k]=false;upd(S.date,d=>{d.skip=Object.assign({},d.skip||{});if(was)delete d.skip[k];else d.skip[k]=1});
   if(!was){addOpen(k);toast('<b>Öğün atlandı</b><span>Yediğini ekle, kalorisi günün toplamına işlensin</span>')}});
-const APP_VER='2026.12.20-12';
+/* ===== v13: Koç — sabah/akşam kontrolü, verilerle karşılaştırma, desenler ===== */
+const CKQ={
+ am:[['uyku','Uykun nasıldı?',['Çok kötü','Kötü','Orta','İyi','Çok iyi']],
+     ['enerji','Enerjin nasıl?',['Bitkin','Yorgun','Normal','Zinde','Çok zinde']],
+     ['kas','Kaslarında ağrı var mı?',['Çok ağrılı','Ağrılı','Biraz','Hafif','Hiç yok']],
+     ['stres','Stresin ne durumda?',['Çok yüksek','Yüksek','Orta','Az','Yok']],
+     ['ruh','Ruh halin nasıl?',['Çok kötü','Kötü','Orta','İyi','Harika']],
+     ['bel','Belin nasıl?',['Çok ağrılı','Ağrılı','Hafif sızı','İyi','Sorunsuz']]],
+ pm:[['enerji','Gün boyu enerjin nasıldı?',['Bitkin','Yorgun','Normal','Zinde','Çok zinde']],
+     ['stres','Bugün stresin nasıldı?',['Çok yüksek','Yüksek','Orta','Az','Yok']],
+     ['ruh','Ruh halin nasıl?',['Çok kötü','Kötü','Orta','İyi','Harika']],
+     ['aclik','Gün içinde açlık?',['Sürekli açtım','Sık acıktım','Normal','Az','Hiç']],
+     ['ant','Antrenman nasıl hissettirdi?',['Çok kötü','Zor','Normal','İyi','Çok iyi']]]};
+const ckNow=()=>{const n=new Date(),h=n.getHours();return{h,amDate:ymd(n),pmDate:h<4?addD(ymd(n),-1):ymd(n)}};
+const ckOf=(date,k)=>(day(date).ck||{})[k]||null;
+const ckAvg=c=>{if(!c)return null;const v=Object.entries(c).filter(([k,x])=>typeof x==='number'&&k!=='at').map(([,x])=>x);return v.length?v.reduce((a,b)=>a+b)/v.length:null};
+const trainedOn=date=>(day(date).workouts||[]).some(w=>w.type==='Gym'||num(w.min)>=30);
+const hhmm2m=s=>{if(!s||!/^\d{1,2}:\d{2}/.test(s))return null;let[h,m]=s.split(':').map(Number);if(h<12)h+=24;return h*60+m};
+const pctTxt=(v,m)=>`%${Math.abs(r0((v-m)/m*100))}`;
+
+/* --- sabah analizi --- */
+function coachAM(date){const c=ckOf(date,'am');if(!c)return null;const f=fd(date)||{},y=addD(date,-1),dy=day(y),R=[],good=[];
+  const rec=recovery(date),subj=ckAvg(c),sub100=r0((subj-1)/4*100),obj=rec?rec.score:null,score=obj!=null?r0(obj*.5+sub100*.5):sub100;
+  const hb=base('hrv',date),rb=base('rhr',date),s=f.sleep||null,sb=sleepBase(date);
+  const add=(sev,t,ev,tip)=>R.push({sev,t,ev,tip});
+  if(f.hrv!=null&&hb){const z=(f.hrv-hb.m)/hb.sd;if(z<=-1)add(3,'HRV düşük',`HRV ${r0(f.hrv)} ms, 30 günlük ortalaman ${r0(hb.m)} (${pctTxt(f.hrv,hb.m)} altında). Sinir sistemin henüz toparlanma modunda.`,'Bugün ağır set yerine tekniğe odaklan; günün sonunda 5 dk yavaş nefes (4 sn al, 6 sn ver).');else if(z>=.8)good.push(`HRV ortalamanın ${pctTxt(f.hrv,hb.m)} üstünde (${r0(f.hrv)} ms)`)}
+  if(f.rhr!=null&&rb){const df=f.rhr-rb.m;if(df>=Math.max(4,rb.sd))add(2,'Dinlenik nabız yüksek',`Dinlenik nabzın ${f.rhr}, normalin ${r0(rb.m)} (+${r0(df)}). Alkol, geç yemek, az uyku, stres ya da başlayan bir hastalık nabzı yükseltir.`,'Bol su iç; boğaz ağrısı ya da halsizlik varsa bugünü hafif geçir.');else if(df<=-3)good.push(`dinlenik nabız normalin ${r0(-df)} altında`)}
+  if(s&&s.asleep){const h=s.asleep/60;if(h<6.5||(sb&&s.asleep<sb-45))add(3,'Uyku kısa',`${hm(s.asleep)} uyudun${sb?`, 30 günlük ortalaman ${hm(sb)}`:''}. Kas onarımı ve iştah kontrolü en çok uykudan etkilenir.`,`Bu gece hedef 7,5 saat: ${s.end?'kalkış saatine göre ':''}23:30'da ışıklar kapalı.`);else if(h>=7.5)good.push(`${hm(s.asleep)} uyku`)
+    const st=hhmm2m(s.start);if(st!=null&&st>24*60+30)add(2,'Geç yattın',`Uykuya ${esc(s.start)}'te daldın. Geç yatınca derin uyku kısalır, ertesi gün enerji düşer.`,'Bu akşam 22:30\'dan sonra ekranı kıs, 23:30 hedefle.');
+    const db=(()=>{const v=[];for(let i=1;i<=30;i++){const x=fd(addD(date,-i))?.sleep?.deep;if(x)v.push(x)}return v.length>=5?v.reduce((a,b)=>a+b)/v.length:null})();
+    if(s.deep!=null&&db&&s.deep<db*.7)add(2,'Derin uyku az',`Derin uykun ${hm(s.deep)}, normalin ${hm(db)}. Derin uyku fiziksel toparlanmanın asıl evresi.`,'Akşam alkol ve ağır yemekten kaçın, yatak odası serin ve karanlık olsun.');
+    if(s.eff!=null&&s.eff<85)add(1,'Uyku bölünmüş',`Uyku verimin %${r0(s.eff)}; gece sık uyanmışsın.`,'Yatmadan 1 saat önce sıvıyı azalt, kafeini 14:00\'ten sonra kesme.')}
+  if(num(dy.alc)>0)add(3,'Dün alkol',`Dün ${num(dy.alc)} kadeh içtin. Alkol, gece HRV'yi düşürür ve derin uykuyu böler; etkisi ertesi sabah görünür.`,'Bugün +500 ml su; alkollü gecenin ertesinde rekor denemesi yapma.');
+  const yT=tot(dy),yt=targets(y),yP=bpDay(y),yk=yP?yP.target:yt.kcal,yp=yP?180:yt.p,logged=yT.kcal>yk*.45;
+  if(logged&&yT.kcal<yk-500)add(2,'Dün az yedin',`Günlüğüne göre dün ${r0(yT.kcal)} kcal aldın, hedef ${r0(yk)}. Büyük açık enerjiyi ve antrenman performansını düşürür.`,'Bugün öğünleri atlama; antrenman öncesi öğünde karbonhidratı eksik bırakma.');
+  if(logged&&yT.p<yp*.8)add(1,'Protein eksik kaldı',`Dün ${r0(yT.p)} g protein, hedef ${yp} g. Kas onarımı için protein günlük toplamda önemli.`,'Bugün her öğünde bir avuç protein kaynağı; gerekirse ek whey.');
+  if(num(dy.water)>0&&num(dy.water)<num(sett().waterT||3000)*.6)add(1,'Az su',`Dün ${(num(dy.water)/1000).toFixed(1).replace('.',',')} L su içtin.`,'Sabah ilk iş 500 ml su.');
+  let run=0;for(let i=1;i<=6;i++){if(trainedOn(addD(date,-i)))run++;else break}
+  if(c.kas<=2){const yw=(dy.workouts||[]).find(w=>w.type==='Gym');add(2,'Kas ağrısı',yw?`Dün ${esc(yw.title||'antrenman')} yaptın; ağrı 24–72 saat içinde normal (gecikmiş kas ağrısı).`:`Kas ağrın yüksek${run>=3?`; ${run} gündür üst üste antrenman yaptın`:''}.`,'Ağrıyan bölgeyi bugün hafif çalıştır ya da atla; 20–30 dk yürüyüş ve akşam mobilite rutini ağrıyı azaltır.')}
+  else if(run>=3)add(1,'Üst üste antrenman',`${run} gündür ara vermeden antrenman yaptın.`,'Bugün plan dinlenme değilse bile hacmi biraz düşük tut.');
+  if(c.bel<=2){let bd=0;for(let i=0;i<5;i++){const x=ckOf(addD(date,-i),'am');if(x&&x.bel<=2)bd++;else break}
+    add(3,'Bel ağrısı',`Belin ${c.bel===1?'çok ':''}ağrılı${bd>=3?`; ${bd} gündür devam ediyor`:''}.`,`Bugün yüklü öne eğilme yok: deadlift, ağır squat ve barbell row atla. Sabah açılışı rutinindeki kedi-deve ve bird-dog iyi gelir.${bd>=3?' 3 günü geçtiği için bir fizyoterapiste ya da doktora görünmeni öneririm.':''}`)}
+  if(c.stres<=2){const pm=ckOf(y,'pm');add(2,'Stres yüksek',pm&&pm.stres<=2?'Dün akşam da stresin yüksekti; stres HRV\'yi ve uykuyu doğrudan düşürür.':'Stres hormonları toparlanmayı yavaşlatır ve uykuyu bozar.','Gün içinde 10 dk dışarıda yürüyüş ve 5 dk yavaş nefes. Akşam rutinini atlama.')}
+  if(c.ruh<=2){let rd=0;for(let i=0;i<7;i++){const x=ckOf(addD(date,-i),'am');if(x&&x.ruh<=2)rd++;else break}
+    if(rd>=3)add(2,'Ruh halin birkaç gündür düşük',`${rd} gündür ruh halin düşük işaretlendi.`,'Güvendiğin biriyle konuşmak ve gün ışığında yürüyüş çoğu zaman iyi gelir. Uzun sürerse bir uzmana danışmak da güçlü bir adımdır.')}
+  if(obj!=null){if(sub100<=40&&obj>=70)add(1,'Hissin ile verilerin farklı','Vücut sinyallerin iyi ama kendini yorgun hissediyorsun. Bu genelde zihinsel yorgunluk ya da stres demek.','Isınmayı yap, ilk 2 sete göre karar ver: iyi gidiyorsa planı uygula.');
+    if(sub100>=70&&obj<50)add(2,'Kendini iyi hissediyorsun ama…','Vücudun toparlanmanın tamamlanmadığını gösteriyor. Bu durumda zorlamak sakatlık riskini artırır.','Planı uygula ama son setleri 2–3 tekrar kala bitir; rekor deneme.')}
+  R.sort((a,b)=>b.sev-a.sev);
+  const tr=isTrain(date),lv=score>=70?'iyi':score>=50?'orta':'dusuk',bel=c.bel<=2;
+  const ant=!tr?'Bugün dinlenme günü: hafif yürüyüş ve akşam mobilite rutini yeter.':lv==='iyi'&&!bel?'Hazırsın. Planı tam uygula; son setlerde zorlayabilirsin.':lv==='orta'?'Planı uygula ama her seti 2–3 tekrar kala bitir; rekor deneme.':'Hafif gün: ağırlıkları %20 azalt ya da set sayısını yarıya indir. Kendini çok kötü hissedersen mobilite ile değiştir.';
+  const verdict=lv==='iyi'?'Bugün iyi durumdasın':lv==='orta'?'Orta seviyedesin':'Bugün toparlanman düşük';
+  return{score,obj,subj:sub100,lv,verdict,R,good,ant,tr}}
+
+/* --- akşam analizi --- */
+function coachPM(date){const c=ckOf(date,'pm');if(!c)return null;const d=day(date),f=fd(date)||{},x=tot(d),t=targets(date),P=bpDay(date),kT=P?P.target:t.kcal,pT=P?180:t.p,R=[],good=[];
+  const add=(sev,t,ev,tip)=>R.push({sev,t,ev,tip});const s=sett(),stp=f.steps;
+  if(x.kcal>300){if(x.p<pT*.85)add(2,'Protein eksik',`Bugün ${r0(x.p)} g protein, hedef ${pT} g (${r0(pT-x.p)} g eksik).`,`Yatmadan önce 250 g süzme yoğurt ya da 1 ölçek whey ~25 g kapatır.`);else good.push(`protein ${r0(x.p)} g`);
+    if(x.kcal>kT+300)add(1,'Kalori hedefin üstünde',`${r0(x.kcal)} kcal, hedef ${r0(kT)}.`,'Tek gün sorun değil; yarın plana dön, telafi için aç kalma.');
+    else if(x.kcal<kT-500)add(2,'Kalori çok düşük',`${r0(x.kcal)} kcal, hedef ${r0(kT)}.`,'Büyük açıkla yatmak uykuyu ve yarınki antrenmanı bozar; hafif bir ara öğün ekle.')}
+  else add(1,'Bugün yemek kaydı az',`Günlükte ${r0(x.kcal)} kcal görünüyor.`,'Yediklerini eklersen yarın sabah daha doğru yorum yapabilirim.');
+  if(num(d.water)>0&&num(d.water)<num(s.waterT||3000)*.7)add(1,'Su az',`${(num(d.water)/1000).toFixed(1).replace('.',',')} L su.`,'Yatmadan 1 saat öncesine kadar 1–2 bardak daha iç, sonra kes.');
+  if(stp!=null){if(stp<5000)add(1,'Az hareket',`${stp.toLocaleString('tr-TR')} adım.`,'Yemekten sonra 10–15 dk yürüyüş hem sindirime hem uykuya iyi gelir.');else if(stp>=num(s.stepT||10000))good.push(`${stp.toLocaleString('tr-TR')} adım`)}
+  if(c.stres<=2)add(2,'Stresli bir gün',`Stresini yüksek işaretledin.`,'Yatmadan önce Akşam · yatmadan önce rutini (15 dk) ve 5 dk yavaş nefes; telefonu yatağa götürme.');
+  if(c.aclik<=2)add(1,'Sık acıktın',`Gün içinde sık acıktığını söyledin.`,'Öğünlere sebze ve protein ekle; su içmeyi unutma. 1 haftadır böyleyse kaloriyi 100–150 artırmayı konuşalım.');
+  if(c.ant!=null&&c.ant<=2&&trainedOn(date)){const am=ckOf(date,'am');add(1,'Antrenman zor geçti',am&&ckAvg(am)<3?'Sabah da düşük hissediyordun; yorgunluk birikmiş olabilir.':'Kötü bir antrenman tek başına sorun değil.','Bu gece uykuyu öncelik yap; yarın sabah kontrolüne göre yükü ayarlarız.')}
+  if(num(d.alc)>0)add(2,'Bugün alkol',`${num(d.alc)} kadeh.`,'Her kadeh için 1 bardak su; yarın sabah HRV\'nin düşmesi beklenir.');
+  const tm=addD(date,1),tp=sett().program[pd(tm).getDay()]||{},tt=(tp.t||'').split('(')[0].trim();
+  const bed='23:30',tips=[`Işıklar ${bed}'da kapalı: 07:30 kalkışla 8 saat uyku penceresi.`,'Son kafein 14:00, son ağır yemek yatmadan 2–3 saat önce.'];
+  return{R:R.sort((a,b)=>b.sev-a.sev),good,tips,tomorrow:tt}}
+
+/* --- Bugün kartı --- */
+function coachCard(date){const today=ymd(new Date());if(date!==today)return pastCoach(date);
+  const {h,pmDate}=ckNow(),am=coachAM(date),pmDone=ckOf(pmDate,'pm'),pmTime=h>=17||h<4;
+  const lvC={iyi:'#4ADE80',orta:'#F5B547',dusuk:'#EF4444'};
+  let top='';
+  if(!am&&!(pmTime&&h>=20))top=`<div class="ck-ask"><div><b>${h<12?'Günaydın':'Merhaba'}${sett().name?', '+esc(sett().name.split(' ')[0]):''}. Nasıl hissediyorsun?</b><small>6 kısa soru · 15 saniye. Cevaplarını bu geceki verilerinle karşılaştırıp bugünü yorumlarım.</small></div><button class="pri" data-x="ckopen" data-i="am">Sabah kontrolü</button></div>`;
+  else if(am)top=`<details class="ck-res" data-k="ck_am"${opn('ck_am')}><summary><span class="ck-sc" style="--c:${lvC[am.lv]}"><b>${am.score}</b><small>hazırlık</small></span><span class="ck-v"><b>${am.verdict}</b><small>${esc(am.ant)}</small></span><span class="chev">${ico('chevron-right')}</span></summary>${coachBody(am)}</details>`;
+  let pm='';
+  if(pmTime&&!pmDone)pm=`<div class="ck-ask pm"><div><b>Günün nasıl geçti?</b><small>5 kısa soru. Bu geceki uykun ve yarın için öneri çıkarırım.</small></div><button class="pri" data-x="ckopen" data-i="pm">Akşam kontrolü</button></div>`;
+  else if(pmDone){const r=coachPM(pmDate);pm=`<details class="ck-res" data-k="ck_pm"${opn('ck_pm')}><summary><span class="ck-ic">${ico('moon')}</span><span class="ck-v"><b>Akşam özeti</b><small>${r.R.length?esc(r.R[0].t)+(r.R.length>1?` ve ${r.R.length-1} konu daha`:''):'Bugün dengeli geçti'}</small></span><span class="chev">${ico('chevron-right')}</span></summary>${coachPMBody(r)}</details>`}
+  if(!top&&!pm)return'';
+  return`<section class="card ck"><div class="mx-h"><span class="lab">Koç</span>${am||pmDone?`<button class="ck-ed" data-x="ckopen" data-i="${pmTime&&pmDone?'pm':'am'}">Cevapları düzenle</button>`:''}</div>${top}${pm}</section>`}
+function coachBody(a){return`<div class="ck-b">${a.good.length?`<p class="ck-good">${ico('check')}İyi giden: ${a.good.map(esc).join(', ')}</p>`:''}
+  ${a.R.length?`<p class="lab" style="margin:12px 0 4px">Neden böyle hissediyorsun?</p>${a.R.map(r=>`<div class="ck-r s${r.sev}"><b>${esc(r.t)}</b><p>${r.ev}</p><p class="tip">→ ${esc(r.tip)}</p></div>`).join('')}`:'<p class="mut">Verilerinde dikkat çeken bir sapma yok.</p>'}
+  <p class="lab" style="margin:12px 0 4px">Bugün için</p><ul class="ck-plan"><li>${esc(a.ant)}</li><li>Protein hedefini tuttur, 3–3,5 L su.</li><li>Bu gece 23:30'da ışıklar kapalı.</li></ul>
+  <p class="ck-src">${a.obj!=null?`Fitbit toparlanma %${a.obj} · senin hissin %${a.subj}`:'Bu gece için Fitbit verisi henüz yok; yorum sadece cevaplarına dayanıyor.'}</p></div>`}
+function coachPMBody(r){return`<div class="ck-b">${r.good.length?`<p class="ck-good">${ico('check')}İyi giden: ${r.good.map(esc).join(', ')}</p>`:''}
+  ${r.R.map(x=>`<div class="ck-r s${x.sev}"><b>${esc(x.t)}</b><p>${x.ev}</p><p class="tip">→ ${esc(x.tip)}</p></div>`).join('')}
+  <p class="lab" style="margin:12px 0 4px">Bu gece</p><ul class="ck-plan">${r.tips.map(t=>`<li>${esc(t)}</li>`).join('')}${r.tomorrow?`<li>Yarın: ${esc(r.tomorrow)}</li>`:''}</ul></div>`}
+function pastCoach(date){const a=coachAM(date),p=ckOf(date,'pm');if(!a&&!p)return'';const r=p?coachPM(date):null;
+  return`<section class="card ck"><div class="mx-h"><span class="lab">Koç · ${esc(nice(date))}</span></div>${a?`<details class="ck-res" data-k="ckp_am"><summary><span class="ck-sc" style="--c:${{iyi:'#4ADE80',orta:'#F5B547',dusuk:'#EF4444'}[a.lv]}"><b>${a.score}</b><small>hazırlık</small></span><span class="ck-v"><b>${a.verdict}</b><small>Sabah kontrolü</small></span><span class="chev">${ico('chevron-right')}</span></summary>${coachBody(a)}</details>`:''}${r?`<details class="ck-res" data-k="ckp_pm"><summary><span class="ck-ic">${ico('moon')}</span><span class="ck-v"><b>Akşam özeti</b><small>${r.R.length} konu</small></span><span class="chev">${ico('chevron-right')}</span></summary>${coachPMBody(r)}</details>`:''}</section>`}
+
+/* --- soru ekranı --- */
+let CKF=null;
+function ckOpen(k){const {amDate,pmDate}=ckNow(),date=S.date!==ymd(new Date())?S.date:(k==='pm'?pmDate:amDate),old=ckOf(date,k)||{};
+  CKF={k,date,v:Object.assign({},old)};const o=document.createElement('div');o.id='cko';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',k==='am'?'Sabah kontrolü':'Akşam kontrolü');document.body.appendChild(o);document.body.classList.add('noscroll');ckRender()}
+function ckQs(){return CKQ[CKF.k].filter(q=>q[0]!=='ant'||trainedOn(CKF.date)||isTrain(CKF.date))}
+function ckRender(){const o=$('#cko');if(!o)return;const qs=ckQs(),done=qs.every(q=>CKF.v[q[0]]);
+  o.innerHTML=`<div class="ck-w"><div class="ck-top"><button class="mp-x" data-x="ckclose" aria-label="Kapat">×</button><b>${CKF.k==='am'?'Sabah kontrolü':'Akşam kontrolü'}</b><span class="mut">${esc(nice(CKF.date))}</span></div>
+  ${qs.map(([id,q,L])=>`<div class="ck-q"><p>${esc(q)}</p><div class="ck-o" role="radiogroup" aria-label="${esc(q)}">${L.map((l,i)=>`<button role="radio" aria-checked="${CKF.v[id]===i+1}" class="${CKF.v[id]===i+1?'on':''} v${i+1}" data-x="ckv" data-k="${id}" data-i="${i+1}"><b>${i+1}</b><small>${esc(l)}</small></button>`).join('')}</div></div>`).join('')}
+  <div class="ck-q"><p>Günlük notun <span class="mut">(isteğe bağlı)</span></p><textarea id="ckn" rows="3" placeholder="${CKF.k==='am'?'Örn. gece 2 kez uyandım, sağ omzum hafif ağrıyor':'Örn. işte yoğun gün, antrenmanda bench rahat geldi'}">${esc(CKF.v.note||'')}</textarea></div>
+  <button class="pri full" data-x="cksave" ${done?'':'disabled'}>${done?'Kaydet ve yorumla':`${qs.filter(q=>!CKF.v[q[0]]).length} soru kaldı`}</button></div>`}
+function ckClose(){CKF=null;const o=$('#cko');if(o)o.remove();document.body.classList.remove('noscroll')}
+function ckSave(){if(!CKF)return;const n=$('#ckn');const v=Object.assign({},CKF.v,{note:(n?n.value:CKF.v.note||'').trim().slice(0,600),at:Date.now()});const {k,date}=CKF;
+  ckQs();upd(date,d=>{d.ck=Object.assign({},d.ck||{},{[k]:v})});OPEN['ck_'+k]=true;ckClose();render();toast(`<b>Kaydedildi</b><span>${k==='am'?'Bugünün yorumu hazır':'Akşam özetin hazır'}</span>`)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
+  if(x==='ckopen')ckOpen(b.dataset.i);else if(x==='ckclose')ckClose();else if(x==='cksave')ckSave();
+  else if(x==='ckv'&&CKF){const n=$('#ckn');if(n)CKF.v.note=n.value;CKF.v[b.dataset.k]=+b.dataset.i;const sy=$('#cko').scrollTop;ckRender();$('#cko').scrollTop=sy}});
+
+/* --- Sağlık: desenler ve günlük --- */
+function coachPatterns(){const days=[];for(let i=1;i<=90;i++){const dt=addD(ymd(new Date()),-i+1),a=ckOf(dt,'am');if(a)days.push({dt,a:ckAvg(a),am:a,f:fd(dt)||{},y:day(addD(dt,-1)),ypm:ckOf(addD(dt,-1),'pm')})}
+  const out=[],cmp=(lab,fn,unit)=>{const A=days.filter(fn),B=days.filter(d=>!fn(d));if(A.length<3||B.length<3)return;const ma=A.reduce((s,d)=>s+d.a,0)/A.length,mb=B.reduce((s,d)=>s+d.a,0)/B.length;
+    if(Math.abs(ma-mb)>=.35)out.push({t:lab,d:ma-mb,n:A.length,txt:`sabah puanın ortalama ${Math.abs(ma-mb).toFixed(1).replace('.',',')} puan ${ma<mb?'daha düşük':'daha yüksek'} (${A.length} gün)`})};
+  cmp('Alkollü günlerin ertesinde',d=>num(d.y.alc)>0);cmp('7 saatten az uyuduğun gecelerden sonra',d=>d.f.sleep?.asleep&&d.f.sleep.asleep<420);
+  cmp('00:30\'dan sonra yattığın gecelerden sonra',d=>{const m=hhmm2m(d.f.sleep?.start);return m!=null&&m>24*60+30});
+  cmp('Antrenman yaptığın günün ertesinde',d=>(d.y.workouts||[]).some(w=>w.type==='Gym'));cmp('Stresli geçen akşamların ertesinde',d=>d.ypm&&d.ypm.stres<=2);
+  const hrvA=days.filter(d=>num(d.y.alc)>0&&d.f.hrv!=null),hrvB=days.filter(d=>!(num(d.y.alc)>0)&&d.f.hrv!=null);
+  if(hrvA.length>=3&&hrvB.length>=3){const a=hrvA.reduce((s,d)=>s+d.f.hrv,0)/hrvA.length,b=hrvB.reduce((s,d)=>s+d.f.hrv,0)/hrvB.length;out.push({t:'Alkolün HRV\'ne etkisi',txt:`alkollü gecelerde HRV ortalaman ${r0(a)} ms, diğerlerinde ${r0(b)} ms`,d:a-b,n:hrvA.length})}
+  return{n:days.length,out:out.sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))}}
+function coachSaglik(){const P=coachPatterns(),notes=[];for(let i=0;i<30;i++){const dt=addD(ymd(new Date()),-i),c=day(dt).ck;if(c&&(c.am||c.pm))notes.push([dt,c])}
+  const sc=c=>c?r0((ckAvg(c)-1)/4*100):null;
+  return`<div class="wrap main grid" style="padding-top:0">
+  <details class="card fold" data-k="ck_pat"${opn('ck_pat')}><summary><b>Koç · senin desenlerin</b><small>${P.n<14?`${P.n}/14 sabah kaydı, desenler 2 haftada belirginleşir`:`${P.out.length} desen bulundu · son ${P.n} sabah`}</small></summary>
+   <div style="margin-top:10px">${P.out.length?P.out.map(p=>`<div class="ck-r s${p.d<0?2:0}"><b>${esc(p.t)}</b><p>${esc(p.txt)}.</p></div>`).join(''):'<p class="mut">Her gün sabah ve akşam kontrolünü doldurdukça, hissin ile uyku, alkol, antrenman ve stres arasındaki kişisel bağlantıları burada göstereceğim. Bir desen için her iki durumdan en az 3\'er gün gerekiyor.</p>'}
+   <p class="ck-src">Desenler ilişki gösterir, kesin neden göstermez. Örnek sayısı arttıkça güvenilirlik artar.</p></div></details>
+  <details class="card fold" data-k="ck_log"${opn('ck_log')}><summary><b>Koç günlüğü</b><small>${notes.length?`son ${notes.length} gün · puanlar ve notların`:'henüz kayıt yok'}</small></summary>
+   <div class="ck-log">${notes.map(([dt,c])=>`<div><span class="d">${esc(nice(dt))}</span><span class="p">${c.am?`Sabah <b>${sc(c.am)}</b>`:''}${c.pm?` · Akşam <b>${sc(c.pm)}</b>`:''}</span>${[c.am?.note,c.pm?.note].filter(Boolean).map(n=>`<p>${esc(n)}</p>`).join('')}</div>`).join('')}</div></details></div>`}
+
+const APP_VER='2026.12.20-13';
 if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;if(!Object.keys(dirty).length)location.reload()})}
 /* yeni sürüm kontrolü: uygulama öne gelince sunucudaki sürüm farklıysa yenile */
 async function verCheck(){try{const t=await fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER&&!Object.keys(dirty).length){let k='';try{k=sessionStorage.getItem('herkul_rl')}catch(e){}if(k!==m[1]){try{sessionStorage.setItem('herkul_rl',m[1])}catch(e){}location.reload()}}}catch(e){}}
@@ -2168,5 +2297,31 @@ details[open]>summary .chev{transform:rotate(90deg)}
 .mok{position:absolute;z-index:1;top:12px;right:14px;display:flex;align-items:center;gap:4px;background:rgba(74,222,128,.18);color:#4ADE80;font-size:12px;font-weight:600;padding:4px 8px;border-radius:999px}
 .mok svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:3}
 details.mobacc[open]>summary.mcov>img{transform:scale(1.04)}
+</style><style id="v13">
+.ck .mx-h{margin-bottom:10px}.ck-ed{background:none;border:0;color:var(--mut);font-size:13px;text-decoration:underline;padding:4px}
+.ck-ask{display:flex;flex-direction:column;gap:12px}.ck-ask b{font-size:17px;display:block}.ck-ask small{color:var(--mut);font-size:13.5px;line-height:1.45;display:block;margin-top:3px}
+.ck-ask.pm{margin-top:14px;padding-top:14px;border-top:1px solid #1F1F23}
+.ck-res{border-top:1px solid #1F1F23}.ck-res:first-of-type{border-top:0}.ck-res+.ck-res,.ck-res+.ck-ask,.ck-ask+.ck-res{margin-top:4px}
+.ck-res>summary{list-style:none;display:flex;align-items:center;gap:14px;padding:8px 0;cursor:pointer}.ck-res>summary::-webkit-details-marker{display:none}
+.ck-sc{flex:0 0 58px;height:58px;border-radius:50%;border:3px solid var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.ck-sc b{font-size:20px;font-family:var(--fd)}.ck-sc small{font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.ck-ic{flex:0 0 58px;height:58px;border-radius:50%;background:var(--card2);display:grid;place-items:center}.ck-ic svg{width:24px;height:24px;stroke:#A1A1AA;fill:none;stroke-width:1.8}
+.ck-v{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.ck-v b{font-size:16px}.ck-v small{color:var(--mut);font-size:13px;line-height:1.4}
+.ck-b{padding:4px 0 12px}.ck-good{display:flex;gap:6px;align-items:flex-start;color:#4ADE80;font-size:14px;margin:6px 0}.ck-good svg{flex:none;width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.6;margin-top:2px}
+.ck-r{border-left:3px solid #52525B;padding:6px 0 6px 12px;margin:8px 0}.ck-r.s3{border-color:#EF4444}.ck-r.s2{border-color:#F5B547}.ck-r.s1{border-color:#71717A}.ck-r.s0{border-color:#4ADE80}
+.ck-r b{font-size:14.5px}.ck-r p{margin:3px 0 0;font-size:14px;line-height:1.5;color:#D4D4D8}.ck-r p.tip{color:#FAFAFA}
+.ck-plan{margin:4px 0 0;padding-left:18px;font-size:14px;line-height:1.6}.ck-src{font-size:12px;color:#71717A;margin:12px 0 0}
+#cko{position:fixed;inset:0;z-index:200;background:#0A0A0B;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ck-w{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.ck-top{display:flex;align-items:center;gap:12px;margin-bottom:8px}.ck-top b{font-size:18px;flex:1}
+.ck-q{margin:18px 0}.ck-q>p{font-weight:600;font-size:16px;margin:0 0 10px}
+.ck-o{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ck-o button{background:var(--card);border:1.5px solid #27272A;border-radius:12px;color:var(--ink);padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:62px;font:inherit}
+.ck-o button b{font-size:17px}.ck-o button small{font-size:10.5px;color:var(--mut);text-align:center;line-height:1.2}
+.ck-o button.on{border-color:#FAFAFA;background:#27272A}.ck-o button.on.v1{border-color:#EF4444}.ck-o button.on.v2{border-color:#F59E0B}.ck-o button.on.v3{border-color:#A1A1AA}.ck-o button.on.v4{border-color:#86EFAC}.ck-o button.on.v5{border-color:#4ADE80}
+.ck-o button.on small{color:#FAFAFA}
+#cko textarea{width:100%;min-height:84px;background:var(--card);border:1.5px solid #27272A;border-radius:12px;color:var(--ink);padding:12px;font:inherit;font-size:15px}
+#cko .pri[disabled]{opacity:.45}
+.ck-log>div{border-top:1px solid #1F1F23;padding:10px 0}.ck-log>div:first-child{border-top:0}.ck-log .d{font-weight:600;margin-right:10px}.ck-log .p{color:var(--mut);font-size:13px}.ck-log p{margin:4px 0 0;font-size:14px;color:#D4D4D8}
 </style></body>
 </html>
