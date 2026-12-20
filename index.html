@@ -1219,7 +1219,7 @@ function vAyarlar(){
     ${S.csv?`<div class="res"><p style="margin:0">${S.csv.rows.length} gün bulundu · alanlar: ${esc(Object.keys(S.csv.map).join(', ')||'yok')}${S.csv.rows.length?` · ${nice(S.csv.rows[0].date)} – ${nice(S.csv.rows[S.csv.rows.length-1].date)}`:''}</p><div class="row" style="margin-top:8px"><button class="pri" data-a="csvok">İçe aktar</button><button class="ghost" data-a="csvno">Vazgeç</button></div></div>`:''}
     ${S.msg?`<p class="mut">${esc(S.msg)}</p>`:''}
   </div>
-  <details class="fold"><summary>Fotoğraf kaynakları</summary><div><p class="mut" style="margin-top:0">Yemek fotoğrafları Wikimedia Commons'tan, serbest lisanslarla kullanılıyor. Hareket fotoğrafları free-exercise-db (kamu malı).</p>${Object.entries(FPH).map(([k,p])=>`<p style="margin:6px 0;font-size:13px"><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p[1].replace(/ /g,'_'))}" target="_blank" rel="noopener" style="color:var(--ink)">${esc(p[1])}</a> <span class="mut">· ${esc(p[3])} · ${esc(p[2])}</span></p>`).join('')}</div></details>
+  <details class="fold"><summary>Fotoğraf kaynakları</summary><div><p class="mut" style="margin-top:0">Yemek fotoğrafları Wikimedia Commons'tan, serbest lisanslarla kullanılıyor. Hareket fotoğrafları free-exercise-db (kamu malı).</p>${Object.values(MCOV).map(c=>`<p style="margin:6px 0;font-size:13px"><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c[1].replace(/ /g,'_'))}" target="_blank" rel="noopener" style="color:var(--ink)">${esc(c[1])}</a> <span class="mut">· ${esc(c[3])} · ${esc(c[2])}</span></p>`).join('')}${Object.entries(FPH).map(([k,p])=>`<p style="margin:6px 0;font-size:13px"><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p[1].replace(/ /g,'_'))}" target="_blank" rel="noopener" style="color:var(--ink)">${esc(p[1])}</a> <span class="mut">· ${esc(p[3])} · ${esc(p[2])}</span></p>`).join('')}</div></details>
   <div class="card"><h2>Yedek</h2><p class="mut">Tüm verini JSON olarak kopyala ya da geri yükle.</p>
     <div class="row"><button data-a="exp">Verileri kopyala</button></div>
     <textarea id="impT" placeholder="Yedek JSON'u buraya yapıştır" style="margin-top:8px"></textarea>
@@ -1525,6 +1525,9 @@ const mobImg=(k,cls)=>{const m=MOVES[k];return m.img?`<img src="${mPath(m.img)}-
 const mobDone=date=>(day(date).mob||[]);
 function mobStreak(){let n=0,dt=ymd(new Date());if(!mobDone(dt).length)dt=addD(dt,-1);while(mobDone(dt).length&&n<999){n++;dt=addD(dt,-1)}return n}
 function aseg(){const s=S.asub||'ant';return`<div class="wrap"><div class="seg" role="tablist" aria-label="Antrenman bölümü"><button role="tab" aria-selected="${s==='ant'}" class="${s==='ant'?'on':''}" data-x="asub" data-i="ant">Antrenman</button><button role="tab" aria-selected="${s==='mob'}" class="${s==='mob'?'on':''}" data-x="asub" data-i="mob">Mobilite</button></div></div>`}
+const MCOV={sabah:['https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Mount_Agung_Sunrise_%28Unsplash%29.jpg/960px-Mount_Agung_Sunrise_%28Unsplash%29.jpg','Mount Agung Sunrise (Unsplash).jpg','CC0','Azhar J','50% 60%'],
+ once:['https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Fit_man_%28Unsplash%29.jpg/960px-Fit_man_%28Unsplash%29.jpg','Fit man (Unsplash).jpg','CC0','Cristian Baron','50% 30%'],
+ gunluk:['https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Red_moon_on_night_sky_%28Unsplash%29.jpg/960px-Red_moon_on_night_sky_%28Unsplash%29.jpg','Red moon on night sky (Unsplash).jpg','CC0','Hoàng Duy Lê','30% 50%']};
 function vMobilite(){const td=ymd(new Date()),st=weekStart(td),dn=mobDone(td),strk=mobStreak();
   const wk=Array.from({length:7},(_,i)=>{const dt=addD(st,i);return{dt,on:mobDone(dt).length>0}});
   const order=['sabah','once','gunluk'].map(id=>ROUT.find(r=>r.id===id)).filter(Boolean);
@@ -1534,7 +1537,7 @@ function vMobilite(){const td=ymd(new Date()),st=weekStart(td),dn=mobDone(td),st
    <section class="card mobh"><div class="mx-h"><span class="lab">Bu hafta</span><span class="mut">${strk?strk+' gün seri':'seri başlat'}</span></div>
      <div class="mobw">${wk.map(x=>`<div class="${x.on?'on':''}${x.dt===td?' td':''}"><i>${x.on?ico('check'):''}</i><small>${DOW[pd(x.dt).getDay()]}</small></div>`).join('')}</div>
      ${dn.length?`<p class="mobok">${ico('check')}Bugün tamamlandı · ${dn.map(x=>esc((ROUT.find(r=>r.id===x.r)||{}).n||'')+' '+x.min+' dk').join(', ')}</p>`:''}</section>
-   ${order.map(r=>{const ok=dn.some(x=>x.r===r.id);return`<details class="card mobacc" data-k="mr_${r.id}"${opn('mr_'+r.id)}><summary><span class="mobt1">${mobImg(r.m.find(k=>MOVES[k].img)||r.m[0])}</span><span class="t"><b>${esc(r.n)}</b><small>${esc(r.when)}</small><small class="d">${rMin(r)} dk · ${r.m.length} hareket${ok?' · <span class="okt">bugün yapıldı</span>':''}</small></span><span class="chev">${ico('chevron-right')}</span></summary>
+   ${order.map(r=>{const ok=dn.some(x=>x.r===r.id);const cv=MCOV[r.id];return`<details class="card mobacc" data-k="mr_${r.id}"${opn('mr_'+r.id)}><summary class="mcov">${cv?`<img src="${cv[0]}" alt="" loading="lazy" style="object-position:${cv[4]}" onerror="this.remove()">`:''}<span class="mcg"></span><span class="t"><small class="d">${rMin(r)} dk · ${r.m.length} hareket</small><b>${esc(r.n)}</b><small>${esc(r.when)}</small></span>${ok?`<span class="mok">${ico('check')}Bugün</span>`:''}<span class="chev">${ico('chevron-right')}</span></summary>
      <div class="mobacc-b"><button class="pri full cta" data-x="mobgo" data-i="${r.id}">${ico('player-play')}Başla · ${rMin(r)} dk</button>
      <p class="mut" style="font-size:13px;margin:12px 0 6px">Hareketin nasıl yapıldığını görmek için üstüne dokun. Başla dersen süre tutulur, her hareketin anlatımı ekranda görünür.</p>
      <div class="mobl2">${r.m.map(mv).join('')}</div></div></details>`}).join('')}
@@ -1759,7 +1762,7 @@ document.addEventListener('toggle',e=>{const t=e.target;if(t.tagName==='DETAILS'
 document.addEventListener('click',e=>{const b=e.target.closest('[data-x="mskip"]');if(!b)return;const k=b.dataset.i,was=!!(day(S.date).skip||{})[k];
   OPEN['ml_'+k]=false;upd(S.date,d=>{d.skip=Object.assign({},d.skip||{});if(was)delete d.skip[k];else d.skip[k]=1});
   if(!was){addOpen(k);toast('<b>Öğün atlandı</b><span>Yediğini ekle, kalorisi günün toplamına işlensin</span>')}});
-const APP_VER='2026.12.20-11';
+const APP_VER='2026.12.20-12';
 if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;if(!Object.keys(dirty).length)location.reload()})}
 /* yeni sürüm kontrolü: uygulama öne gelince sunucudaki sürüm farklıysa yenile */
 async function verCheck(){try{const t=await fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER&&!Object.keys(dirty).length){let k='';try{k=sessionStorage.getItem('herkul_rl')}catch(e){}if(k!==m[1]){try{sessionStorage.setItem('herkul_rl',m[1])}catch(e){}location.reload()}}}catch(e){}}
@@ -2155,5 +2158,15 @@ details[open]>summary .chev{transform:rotate(90deg)}
 .mobi2 .mth img{width:100%;height:100%;object-fit:cover}.mobi2 .mth .mob-ph{font-size:10px;text-align:center;padding:2px}
 .mobi2 .t{flex:1;min-width:0;display:flex;flex-direction:column}.mobi2 .t b{font-size:15px;font-weight:600}.mobi2 .t small{color:var(--mut);font-size:12.5px}
 .mobhow{padding:0 0 12px 64px}.mobhow ol{margin:0;padding-left:18px;font-size:14px;line-height:1.55}.mobhow .mp-tip{margin:8px 0 0;font-size:13px}
+</style><style id="v12">
+.mobacc>summary.mcov{position:relative;min-height:150px;padding:16px 18px;align-items:flex-end;background:#141416;overflow:hidden}
+.mcov>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.mcov .mcg{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,10,11,.92) 0%,rgba(10,10,11,.55) 55%,rgba(10,10,11,.15) 100%),linear-gradient(0deg,rgba(10,10,11,.7),transparent 60%)}
+.mcov .t{position:relative;z-index:1}.mcov .t b{font-size:22px!important;font-family:var(--fd);text-transform:uppercase;letter-spacing:.01em;line-height:1.1}
+.mcov .t small{color:#D4D4D8!important}.mcov .t small.d{color:#A1A1AA!important;font-size:12px!important;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.mcov .chev{position:relative;z-index:1;align-self:center;color:#fff}
+.mok{position:absolute;z-index:1;top:12px;right:14px;display:flex;align-items:center;gap:4px;background:rgba(74,222,128,.18);color:#4ADE80;font-size:12px;font-weight:600;padding:4px 8px;border-radius:999px}
+.mok svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:3}
+details.mobacc[open]>summary.mcov>img{transform:scale(1.04)}
 </style></body>
 </html>
